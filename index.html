@@ -378,7 +378,7 @@ input.dinp{min-height:34px}.rpprev td,.rpprev th{text-align:left!important}.rppr
 .chipb.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}.chipb small{color:var(--muted)}
 .fgrp{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line-soft)}
 .frow.edited .nm::after{content:"upraveno";display:inline-block;align-self:flex-start;width:auto;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 6px}
-.fnewb{width:100%;margin-top:10px;border-style:dashed}
+.fnewb{width:100%;margin-top:10px;border-style:dashed}.nidh{margin:8px 0 0;display:block!important;line-height:1.5}.nidh .chipb{margin:6px 6px 0 0}
 .chlog{display:flex;flex-direction:column;gap:12px}
 .chlog h3{margin:0;font-family:var(--f-head);font-size:16px}
 .chlog h3 small{font-family:var(--f-ui);font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -2075,9 +2075,15 @@ function editedHtml(cur){let list=editedDevs();const f=FT.lf||"all";const cnt={}
   for(const d of list){const ps=pathStr(devPath(d))||"(bez umístění)";if(ps!==last){h+='<div class="fgrp"><span>📍 '+esc(ps)+'</span>'+(isArch(d)?'<span class="stats">archiv</span>':'<button type="button" class="linkbtn" data-fgo="'+esc(JSON.stringify(devPath(d).filter(Boolean)))+'">otevřít pracoviště</button>')+"</div>";last=ps;}
     const fl=edFlags(d);h+=rowHtmlF(d,(cur&&cur.uid===d.uid?" sel":"")+(fl.e?" edited":""));}
   return h+"</div></div>";}
-function bottomNew(here){const last=here.length?here[here.length-1].f[0]:"";const nx=last?nextAfterId(last):suggestId();
-  if(FT.newForm&&FT.newForm.bottom)return '<div class="fcard" id="fBottomNew"><div class="fc-t">Nový spotřebič na pracovišti <b>'+esc(pathStr(FT.path))+'</b></div><div class="fid"><input id="fNewId" class="inp" autocomplete="off" value="'+esc(FT.newForm.id||nx)+'" aria-label="ID nového spotřebiče"><button class="btn primary" type="button" data-fa="newok">Založit</button><button class="btn" type="button" data-fa="clear">Zrušit</button></div></div>';
-  return '<button class="btn big fnewb" type="button" data-fa="newbottom" data-nx="'+esc(nx)+'">＋ Přidat spotřebič <span class="stats">(další: '+esc(nx)+")</span></button>";}
+/* číslo nového spotřebiče: pokračuje řada naposledy založeného (bez ohledu na pracoviště) */
+function newIdSuggest(here){const ln=FT.lastNew&&FT.lastNew.id;if(ln)return {id:nextAfterId(ln),why:"pokračuje po "+ln};
+  const last=here&&here.length?here[here.length-1].f[0]:"";return last?{id:nextAfterId(last),why:"po posledním v seznamu"}:{id:suggestId(),why:"první volné"};}
+function newIdHint(here){const ln=FT.lastNew;const alt=here&&here.length?nextAfterId(here[here.length-1].f[0]):"";const sug=newIdSuggest(here).id;
+  return '<p class="stats nidh">'+(ln?'Naposledy založeno: <b>'+esc(ln.id)+"</b>"+(ln.loc?" ("+esc(ln.loc)+")":"")+" → nabízím <b>"+esc(sug)+"</b>.":"Nabízím <b>"+esc(sug)+"</b>.")+
+   (alt&&alt!==sug?' <button type="button" class="chipb" data-nid="'+esc(alt)+'">'+esc(alt)+" – další po seznamu</button>":"")+(ln?' <button type="button" class="chipb" data-nid="'+esc(sug)+'">'+esc(sug)+" – řada</button>":"")+"</p>";}
+function bottomNew(here){const ns=newIdSuggest(here);const nx=ns.id;
+  if(FT.newForm&&FT.newForm.bottom)return '<div class="fcard" id="fBottomNew"><div class="fc-t">Nový spotřebič na pracovišti <b>'+esc(pathStr(FT.path))+'</b></div><div class="fid"><input id="fNewId" class="inp" autocomplete="off" value="'+esc(FT.newForm.id||nx)+'" aria-label="ID nového spotřebiče"><button class="btn primary" type="button" data-fa="newok">Založit</button><button class="btn" type="button" data-fa="clear">Zrušit</button></div>'+newIdHint(here)+'</div>';
+  return '<button class="btn big fnewb" type="button" data-fa="newbottom" data-nx="'+esc(nx)+'">＋ Přidat spotřebič <span class="stats">(další: '+esc(nx)+" – "+esc(ns.why)+")</span></button>";}
 function renderField(){
   const fv=$("fieldView");if(!S||S.demo){fv.innerHTML='<div class="box info">Nejdřív otevřete export z ILLKO Studio (tlačítko Otevřít export CSV… – v telefonu ho vyberte z OneDrivu).</div>';return;}
   fieldTech();
@@ -2088,7 +2094,7 @@ function renderField(){
   const cur=FT.cur&&FT.cur.uid?S.devs.find(d=>d.uid===FT.cur.uid&&!d.del)||null:null;
   let card="";
   if(FT.newForm&&!FT.newForm.bottom){card='<div class="fcard"><div class="fc-t">Nový spotřebič</div><div class="fid"><input id="fNewId" class="inp" autocomplete="off" value="'+esc(FT.newForm.id||"")+'" aria-label="ID nového spotřebiče"><button class="btn primary" type="button" data-fa="newok">Založit</button><button class="btn" type="button" data-fa="clear">Zrušit</button></div>'+
-    '<p class="stats" style="margin:0">Uloží se na pracoviště <b>'+esc(pathStr(FT.path)||"(nevybráno)")+'</b> jako „čeká na štítek“. Štítek vyfoťte jako obvykle.</p></div>';}
+    newIdHint(here)+'<p class="stats" style="margin:0">Uloží se na pracoviště <b>'+esc(pathStr(FT.path)||"(nevybráno)")+'</b> jako „čeká na štítek“. Štítek vyfoťte jako obvykle.</p></div>';}
   else if(FT.cur&&FT.cur.notFound){card='<div class="fcard warnb"><div class="fc-t"><b class="id">'+esc(FT.cur.q)+'</b> není v databázi</div><div class="fbtns"><button class="btn primary big" type="button" data-fa="new">Založit jako nový</button><button class="btn big" type="button" data-fa="clear">Zrušit</button></div></div>';}
   else if(cur&&!isHere(cur)){card='<div class="fcard warnb"><div class="flist">'+rowHtmlF(cur)+"</div>"+
     (FT.path.length?'<div class="box err">Evidován jinde: <b>'+esc(pathStr(devPath(cur))||"(bez umístění)")+'</b><div class="fbtns"><button class="btn primary" type="button" data-fa="move">Přesunout sem</button><button class="btn" type="button" data-fa="keep">Nechat tam</button><button class="btn" type="button" data-fa="clear">Zavřít</button></div></div>':"")+"</div>";}
@@ -2151,8 +2157,9 @@ function createNew(id){
   if(findId(id).d&&findId(id).d.f[0].toUpperCase()===id){toast("ID "+id+" už v databázi je.");return;}
   const f=new Array(S.devN).fill("");f[0]=id;const set=(k,v)=>{if(S.hi[k]!==undefined)f[S.hi[k]]=v;};set("AutoRev","True");set("Archive","False");set("Interval","24");FT.path.forEach((v,i)=>set("Tree"+(i+1),v));
   const nd=batch("nový spotřebič "+id+" (terén)",()=>makeDev(f));addLog({act:"new",id,note:"čeká na štítek"});buildLocFilter();
-  FT.newForm=false;FT.cur={uid:nd.uid};curUid=nd.uid;renderField();scrollRow(nd.uid);toast("Založen "+id+". Vyfoťte štítek.");}
+  FT.lastNew={id,loc:pathStr(FT.path)};FT.newForm=false;FT.cur={uid:nd.uid};curUid=nd.uid;saveFT();renderField();scrollRow(nd.uid);toast("Založen "+id+". Vyfoťte štítek.");}
 $("fieldView").addEventListener("click",e=>{
+  const nid=e.target.closest("[data-nid]");if(nid){const i=$("fNewId");if(i){i.value=nid.dataset.nid;i.focus();}return;}
   const fvb=e.target.closest("[data-fview]");if(fvb){FT.view=fvb.dataset.fview;saveFT();renderField();return;}
   const ffb=e.target.closest("[data-ff]");if(ffb){FT.lf=ffb.dataset.ff;saveFT();renderField();return;}
   const fgo=e.target.closest("[data-fgo]");if(fgo){try{FT.path=JSON.parse(fgo.dataset.fgo)||[];}catch(x){FT.path=[];}FT.view="loc";saveFT();renderField();window.scrollTo(0,0);return;}
@@ -2177,7 +2184,7 @@ $("fieldView").addEventListener("click",e=>{
   if(a==="find")fieldFind();
   else if(a==="scan")scanCode(t=>{$("fId").value=t;const r=findId(t);if(!r.d){const m=/[A-Za-z]{0,3}\d{2,}/.exec(t);if(m)$("fId").value=m[0];}fieldFind();});
   else if(a==="clear"){FT.cur=null;FT.newForm=false;FT.open=null;renderField();}
-  else if(a==="newbtn"){const raw=$("fId").value.trim();let id=raw?findId(raw).q:suggestId();FT.newForm={id};FT.cur=null;FT.open=null;renderField();const i=$("fNewId");if(i){i.focus();i.select();}}
+  else if(a==="newbtn"){const raw=$("fId").value.trim();let id=raw?findId(raw).q:newIdSuggest(FT.path.length?liveDevs().filter(d=>isHere(d)&&!isArch(d)).sort((x,y)=>coll.compare(x.f[0],y.f[0])):[]).id;FT.newForm={id};FT.cur=null;FT.open=null;renderField();const i=$("fNewId");if(i){i.focus();i.select();}}
   else if(a==="newbottom"){FT.newForm={id:b.dataset.nx,bottom:true};FT.cur=null;FT.open=null;renderField();const i=$("fNewId");if(i){i.scrollIntoView({block:"center"});i.focus();i.select();}}
   else if(a==="newok")createNew($("fNewId").value);
   else if(a==="new")createNew(FT.cur.q);
@@ -2640,7 +2647,7 @@ const HELP=[
 <p>Po sloučení REVEXu v ILLKO a novém exportu: v editoru <b>Otevřít export</b> → <b>Načíst doplnění…</b> → vybrat <code>teren_….csv</code>. Propíše se: přesuny, nová pracoviště, noví spotřebiči, měření „jinak“. Záznamy ✓ (REVEX), závady a poznámky jsou v souboru jen informativně a vytisknete je přes <b>Tisk zápisníku</b>.</p>
 <p><b>QR vedle Najít</b> načte QR nebo čárový kód ze štítku kamerou (nejlépe Android Chrome; když kamera nejde, vyfotíte štítek). Po ✓ ○ ! telefon krátce zavibruje (Nastavení → Terén). Dokud zápisník není uložený v souboru, svítí u Uložit tečka • a nad seznamem varování.</p>
 <p><b>📷 Fotky štítků přímo v Terénu:</b> u spotřebiče klepněte na 📷 – rozbalí se panel: <b>📷 Vyfotit</b> (otevře fotoaparát) nebo <b>🖼 Z galerie</b> (vyberete hotovou fotku); na počítači <b>📁 Vybrat fotky ze souboru</b>. Fotka se uloží k tomu spotřebiči (ID do fotky psát netřeba). Že má spotřebič fotky, poznáte podle čísla u 📷; zobrazíte je v panelu tlačítkem <b>🖼 Zobrazit fotky</b> (listování, smazání).</p>
-<p><b>＋ Přidat spotřebič</b> je i dole pod seznamem spotřebičů na pracovišti a rovnou nabídne další číslo po posledním spotřebiči v seznamu (např. po S1234 → S1235; obsazená čísla přeskočí). Číslo u 📷 = počet fotek. Při ⤓ Uložit vznikne místo CSV <b>teren_RRMMDD.zip</b> (zápisník + fotky <code>ID_1.jpg</code>…). Ten dejte do Claude_Illko: Claude z něj přečte štítky a na počítači ho načtete přes Načíst doplnění – fotky pak uvidíte i v Terénu na počítači.</p>
+<p><b>＋ Přidat spotřebič</b> je i dole pod seznamem spotřebičů na pracovišti. <b>Číslo nového spotřebiče pokračuje v řadě naposledy založeného</b> – i když mezitím přepnete pracoviště (po S233 nabídne S234; obsazená čísla přeskočí). Ve formuláři je vidět „Naposledy založeno: S233 (pracoviště)“ a tlačítko s alternativou „další po seznamu“, kdybyste chtěl číslo navazující na spotřebiče na tomto pracovišti. Číslo jde vždy přepsat. Číslo u 📷 = počet fotek. Při ⤓ Uložit vznikne místo CSV <b>teren_RRMMDD.zip</b> (zápisník + fotky <code>ID_1.jpg</code>…). Ten dejte do Claude_Illko: Claude z něj přečte štítky a na počítači ho načtete přes Načíst doplnění – fotky pak uvidíte i v Terénu na počítači.</p>
 <p><b>📝 Upraveno v terénu</b> (přepínač nahoře vedle 📍 Pracoviště): všechny spotřebiče, u kterých jste v terénu něco označil (✓ ○ ! ✎), vyfotil nebo přepsal údaj – <b>bez ohledu na pracoviště</b>, seskupené podle umístění. Filtry: ✓ REVEX, ○ jinak, ! závada, ✎ pozn., 📷 foto, upravené údaje, nové. „Otevřít pracoviště“ přepne na dané pracoviště. Po načtení souboru z terénu na počítači se tento pohled otevře sám.</p>
 <p><b>Akce na víc dní:</b> značky ✓ ○ ! platí pro celý zápisník, ne jen pro dnešek. Druhý den otevřete editor ve stejném telefonu → Pokračovat v práci a pokračujete; u značek z dřívějška je malé „označeno 28.11.“. Zápisník je rozdělený po dnech. Vymažte ho až po načtení souboru na počítači.</p>
 <p><b>Obnova v telefonu</b> (vymazaný prohlížeč, jiný telefon): Otevřít export CSV (stejný jako na začátku akce) → Načíst doplnění → poslední <code>teren_RRMMDD.csv</code>. Vrátí se údaje, nové spotřebiče, měření i zápisník se všemi značkami ✓ ○ !.</p>
@@ -3284,8 +3291,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.39";
+const APP_VERSION="1.40";
 const CHANGELOG=[
+ ["1.40","30. 11. 2026",["Terén: číslo nového spotřebiče pokračuje v řadě naposledy založeného bez ohledu na pracoviště; ve formuláři je vidět, co jste založil naposledy a kde, a alternativa „další po seznamu“"]],
  ["1.39","30. 11. 2026",["Terén: fotky se v seznamu nezobrazují – jen číslo u 📷, zobrazí se tlačítkem Zobrazit fotky","Tlačítko ＋ Přidat spotřebič dole pod seznamem pracoviště s předvyplněným dalším číslem po posledním spotřebiči"]],
  ["1.38","30. 11. 2026",["Terén: 📷 otevře panel s volbou Vyfotit / Z galerie (na počítači Vybrat ze souboru) a s náhledy fotek – stejně v telefonu i na počítači"]],
  ["1.37","30. 11. 2026",["Terén: přepínač 📍 Pracoviště / 📝 Upraveno v terénu – všechny označené, vyfocené a upravené spotřebiče bez ohledu na pracoviště, s filtry; po načtení souboru z terénu se otevře sám"]],
@@ -3476,7 +3484,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.39";
+var CUR="1.40";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

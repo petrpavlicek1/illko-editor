@@ -377,7 +377,7 @@ input.dinp{min-height:34px}.rpprev td,.rpprev th{text-align:left!important}.rppr
 .chipb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--fg)}
 .chipb.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}.chipb small{color:var(--muted)}
 .fgrp{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line-soft)}
-.frow.edited .nm::after{content:"upraveno";margin-left:6px;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 6px}
+.frow.edited .nm::after{content:"upraveno";display:inline-block;align-self:flex-start;width:auto;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 6px}
 .chlog{display:flex;flex-direction:column;gap:12px}
 .chlog h3{margin:0;font-family:var(--f-head);font-size:16px}
 .chlog h3 small{font-family:var(--f-ui);font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -2068,7 +2068,7 @@ function editedHtml(cur){let list=editedDevs();const f=FT.lf||"all";const cnt={}
    '<div class="fchips">'+ED_F.filter(([k])=>k==="all"||cnt[k]).map(([k,l])=>'<button type="button" class="chipb'+(f===k?" on":"")+'" data-ff="'+k+'">'+l+" <small>"+cnt[k]+"</small></button>").join("")+"</div>";
   if(!list.length)return h+'<p class="stats">Zatím nic. Sem se dostanou spotřebiče, u kterých jste v terénu něco označil, vyfotil nebo přepsal.</p></div>';
   let last=null;h+='<div class="flist" id="fList">';
-  for(const d of list){const ps=pathStr(devPath(d))||"(bez umístění)";if(ps!==last){h+='<div class="fgrp"><span>📍 '+esc(ps)+'</span><button type="button" class="linkbtn" data-fgo="'+esc(JSON.stringify(devPath(d).filter(Boolean)))+'">otevřít pracoviště</button></div>';last=ps;}
+  for(const d of list){const ps=pathStr(devPath(d))||"(bez umístění)";if(ps!==last){h+='<div class="fgrp"><span>📍 '+esc(ps)+'</span>'+(isArch(d)?'<span class="stats">archiv</span>':'<button type="button" class="linkbtn" data-fgo="'+esc(JSON.stringify(devPath(d).filter(Boolean)))+'">otevřít pracoviště</button>')+"</div>";last=ps;}
     const fl=edFlags(d);h+=rowHtmlF(d,(cur&&cur.uid===d.uid?" sel":"")+(fl.e?" edited":""));}
   return h+"</div></div>";}
 function renderField(){
@@ -3267,7 +3267,7 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
     const k="ph:"+base;await idbPut(k,new Blob([x.data],{type:/png$/i.test(base)?"image/png":"image/jpeg"}));arr.push({k,name:base,date:today(),ts:Date.now()});n++;}
   saveFT();const {text}=decodeBytes(csv.data);applyPatch(text,fname);
   for(const e of FT.log)if(e.act==="photo"){const p=(FT.photos[e.id]||[]).find(x=>x.name===e.note);if(p)p.date=e.date;}saveFT();
-  if(n)setTimeout(()=>toast("Z terénu načteno i "+n+" fotek – uvidíte je v záložce Terén u spotřebiče."),1600);}
+  if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
 const APP_VERSION="1.37";

@@ -2046,10 +2046,11 @@ function iconsHtml(d){const st=dayState(d.f[0]);const op=FT.open&&FT.open.uid===
    '<button type="button" class="fi'+(st.o?" on":"")+'" data-fi="o" data-uid="'+d.uid+'" title="○ Měřeno jinak" aria-label="Měřeno jinak" aria-pressed="'+!!st.o+'">○</button>'+
    '<button type="button" class="fi'+(st.f?" onbad":"")+(op==="f"?" act":"")+'" data-fi="f" data-uid="'+d.uid+'" title="! Závada" aria-label="Závada">!</button>'+
    '<button type="button" class="fi'+(op==="note"?" act":"")+'" data-fi="note" data-uid="'+d.uid+'" title="✎ Poznámka" aria-label="Poznámka">✎</button>'+
-   '<button type="button" class="fi fiph'+(phList(d.f[0]).length?" has":"")+'" data-fi="ph" data-uid="'+d.uid+'" title="📷 Vyfotit štítek" aria-label="Vyfotit štítek">📷'+(phList(d.f[0]).length?'<b>'+phList(d.f[0]).length+"</b>":"")+"</button></span>";}
+   '<button type="button" class="fi fiph'+(phList(d.f[0]).length?" has":"")+'" data-fi="ph" data-uid="'+d.uid+'" title="📷 Fotky štítku" aria-label="Fotky štítku">📷'+(phList(d.f[0]).length?'<b>'+phList(d.f[0]).length+"</b>":"")+"</button></span>";}
 function inlineHtml(d){if(!FT.open||FT.open.uid!==d.uid)return "";const k=FT.open.kind;const st=dayState(d.f[0]);
   if(k==="f")return '<div class="finl col"><label for="fNote">! Závada na spotřebiči</label><textarea id="fNote" class="inp" rows="2">'+esc(st.f?st.f.note:"")+'</textarea>'+
     '<div class="fbtns"><button type="button" class="btn primary big" data-fj="fok">Uložit závadu</button>'+(st.f?'<button type="button" class="btn big danger" data-fj="fdel">Odebrat závadu</button>':"")+'<button type="button" class="btn big" data-fj="cancel">Zrušit</button></div></div>';
+  if(k==="ph")return phPanel(d);
   if(k==="note")return '<div class="finl col"><label for="fNote">✎ Poznámka</label><textarea id="fNote" class="inp" rows="2"></textarea><div class="fbtns"><button type="button" class="btn primary big" data-fj="noteok">Uložit poznámku</button><button type="button" class="btn big" data-fj="cancel">Zrušit</button></div></div>';
   return "";}
 function rowHtmlF(d,extraCls){const st=dayState(d.f[0]),nk=dateKey(F(d,"NextRev")),over=nk&&nk<TODAYKEY;
@@ -2631,7 +2632,7 @@ const HELP=[
 <h4>V kanceláři</h4>
 <p>Po sloučení REVEXu v ILLKO a novém exportu: v editoru <b>Otevřít export</b> → <b>Načíst doplnění…</b> → vybrat <code>teren_….csv</code>. Propíše se: přesuny, nová pracoviště, noví spotřebiči, měření „jinak“. Záznamy ✓ (REVEX), závady a poznámky jsou v souboru jen informativně a vytisknete je přes <b>Tisk zápisníku</b>.</p>
 <p><b>QR vedle Najít</b> načte QR nebo čárový kód ze štítku kamerou (nejlépe Android Chrome; když kamera nejde, vyfotíte štítek). Po ✓ ○ ! telefon krátce zavibruje (Nastavení → Terén). Dokud zápisník není uložený v souboru, svítí u Uložit tečka • a nad seznamem varování.</p>
-<p><b>📷 Fotky štítků přímo v Terénu:</b> u spotřebiče klepněte na 📷 – otevře se fotoaparát, fotka se uloží k tomu spotřebiči (ID do fotky psát netřeba). U vybraného spotřebiče jsou náhledy; klepnutím fotku zvětšíte nebo smažete, „z galerie“ přidá fotku z telefonu. Číslo u 📷 = počet fotek. Při ⤓ Uložit vznikne místo CSV <b>teren_RRMMDD.zip</b> (zápisník + fotky <code>ID_1.jpg</code>…). Ten dejte do Claude_Illko: Claude z něj přečte štítky a na počítači ho načtete přes Načíst doplnění – fotky pak uvidíte i v Terénu na počítači.</p>
+<p><b>📷 Fotky štítků přímo v Terénu:</b> u spotřebiče klepněte na 📷 – rozbalí se panel: <b>📷 Vyfotit</b> (otevře fotoaparát) nebo <b>🖼 Z galerie</b> (vyberete hotovou fotku); na počítači <b>📁 Vybrat fotky ze souboru</b>. Fotka se uloží k tomu spotřebiči (ID do fotky psát netřeba). V panelu i pod vybraným spotřebičem jsou náhledy; klepnutím fotku zvětšíte nebo smažete. Číslo u 📷 = počet fotek. Při ⤓ Uložit vznikne místo CSV <b>teren_RRMMDD.zip</b> (zápisník + fotky <code>ID_1.jpg</code>…). Ten dejte do Claude_Illko: Claude z něj přečte štítky a na počítači ho načtete přes Načíst doplnění – fotky pak uvidíte i v Terénu na počítači.</p>
 <p><b>📝 Upraveno v terénu</b> (přepínač nahoře vedle 📍 Pracoviště): všechny spotřebiče, u kterých jste v terénu něco označil (✓ ○ ! ✎), vyfotil nebo přepsal údaj – <b>bez ohledu na pracoviště</b>, seskupené podle umístění. Filtry: ✓ REVEX, ○ jinak, ! závada, ✎ pozn., 📷 foto, upravené údaje, nové. „Otevřít pracoviště“ přepne na dané pracoviště. Po načtení souboru z terénu na počítači se tento pohled otevře sám.</p>
 <p><b>Akce na víc dní:</b> značky ✓ ○ ! platí pro celý zápisník, ne jen pro dnešek. Druhý den otevřete editor ve stejném telefonu → Pokračovat v práci a pokračujete; u značek z dřívějška je malé „označeno 28.11.“. Zápisník je rozdělený po dnech. Vymažte ho až po načtení souboru na počítači.</p>
 <p><b>Obnova v telefonu</b> (vymazaný prohlížeč, jiný telefon): Otevřít export CSV (stejný jako na začátku akce) → Načíst doplnění → poslední <code>teren_RRMMDD.csv</code>. Vrátí se údaje, nové spotřebiče, měření i zápisník se všemi značkami ✓ ○ !.</p>
@@ -3235,8 +3236,13 @@ async function phAdd(d,files){const id=d.f[0];FT.photos=FT.photos||{};const arr=
   saveFT();if(added){fb("ok");toast("📷 "+id+": uloženo "+added+" "+(added===1?"foto":"fotek")+".");}renderField();}
 async function phDelete(id,k){const arr=phList(id);const p=arr.find(x=>x.k===k);if(!p)return;FT.photos[id]=arr.filter(x=>x!==p);if(!FT.photos[id].length)delete FT.photos[id];
   FT.log=FT.log.filter(e=>!(e.act==="photo"&&e.id===id&&e.note===p.name));try{await idbDel(k);}catch(e){}if(PHURL.has(k)){URL.revokeObjectURL(PHURL.get(k));PHURL.delete(k);}saveFT();renderField();}
-function phStrip(d){const a=phList(d.f[0]);return '<div class="fphotos">'+a.map(p=>'<button type="button" class="fph" data-phv="'+esc(p.k)+'" data-phid="'+esc(d.f[0])+'" title="'+esc(p.name)+'"><img data-phk="'+esc(p.k)+'" alt="'+esc(p.name)+'"></button>').join("")+
-  '<button type="button" class="fph add" data-fi="ph" data-uid="'+d.uid+'" title="Vyfotit štítek">📷<small>vyfotit</small></button><button type="button" class="fph add" data-fi="phg" data-uid="'+d.uid+'" title="Přidat z galerie">🖼<small>z galerie</small></button></div>';}
+const CAN_CAM=(()=>{try{return matchMedia("(pointer:coarse)").matches;}catch(e){return false;}})();
+function phThumbs(d){return phList(d.f[0]).map(p=>'<button type="button" class="fph" data-phv="'+esc(p.k)+'" data-phid="'+esc(d.f[0])+'" title="'+esc(p.name)+'"><img data-phk="'+esc(p.k)+'" alt="'+esc(p.name)+'"></button>').join("");}
+function phStrip(d){if(!phList(d.f[0]).length||(FT.open&&FT.open.uid===d.uid&&FT.open.kind==="ph"))return "";return '<div class="fphotos">'+phThumbs(d)+"</div>";}
+function phPanel(d){const n=phList(d.f[0]).length;return '<div class="finl col"><label>📷 Fotky štítku'+(n?" ("+n+")":"")+'</label>'+(n?'<div class="fphotos">'+phThumbs(d)+"</div>":"")+
+  '<div class="fbtns">'+(CAN_CAM?'<button type="button" class="btn primary big" data-fi="phc" data-uid="'+d.uid+'">📷 Vyfotit</button><button type="button" class="btn big" data-fi="phg" data-uid="'+d.uid+'">🖼 Z galerie</button>':
+  '<button type="button" class="btn primary big" data-fi="phg" data-uid="'+d.uid+'">📁 Vybrat fotky ze souboru</button>')+'<button type="button" class="btn big" data-fj="cancel">Zavřít</button></div>'+
+  (n?'<p class="stats" style="margin:0">Klepnutím na fotku ji zvětšíte nebo smažete.</p>':"")+"</div>";}
 function phHydrate(root){(root||document).querySelectorAll("img[data-phk]:not([src])").forEach(async im=>{const u=await phUrl(im.dataset.phk);if(u)im.src=u;});}
 function phView(id,k){const arr=phList(id);let i=Math.max(0,arr.findIndex(x=>x.k===k));
   const show=async()=>{const p=arr[i];if(!p)return closeModal();$("phBig").src=await phUrl(p.k);$("phCap").textContent=p.name+" · "+shortDate(p.date)+" · "+(i+1)+" / "+arr.length;};
@@ -3249,7 +3255,7 @@ function phView(id,k){const arr=phList(id);let i=Math.max(0,arr.findIndex(x=>x.k
 let phTarget=null;
 document.body.insertAdjacentHTML("beforeend",'<input type="file" id="phCam" accept="image/*" capture="environment" hidden><input type="file" id="phGal" accept="image/*" multiple hidden>');
 for(const iid of ["phCam","phGal"])$(iid).addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";const d=phTarget&&S.devs.find(x=>x.uid===phTarget);if(d&&fs.length)await phAdd(d,fs);});
-$("fieldView").addEventListener("click",e=>{const b=e.target.closest('[data-fi="ph"],[data-fi="phg"]');if(b){e.stopImmediatePropagation();phTarget=+b.dataset.uid;const d=S.devs.find(x=>x.uid===phTarget);if(d){curUid=d.uid;FT.cur={uid:d.uid};}$(b.dataset.fi==="ph"?"phCam":"phGal").click();return;}
+$("fieldView").addEventListener("click",e=>{const b=e.target.closest('[data-fi="phc"],[data-fi="phg"]');if(b){e.stopImmediatePropagation();phTarget=+b.dataset.uid;const d=S.devs.find(x=>x.uid===phTarget);if(d){curUid=d.uid;}$(b.dataset.fi==="phc"?"phCam":"phGal").click();return;}
   const v=e.target.closest("[data-phv]");if(v){e.stopImmediatePropagation();phView(v.dataset.phid,v.dataset.phv);}},true);
 new MutationObserver(()=>phHydrate($("fieldView"))).observe($("fieldView"),{childList:true,subtree:true});
 /* export: CSV, nebo ZIP s fotkami */
@@ -3270,8 +3276,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.37";
+const APP_VERSION="1.38";
 const CHANGELOG=[
+ ["1.38","30. 11. 2026",["Terén: 📷 otevře panel s volbou Vyfotit / Z galerie (na počítači Vybrat ze souboru) a s náhledy fotek – stejně v telefonu i na počítači"]],
  ["1.37","30. 11. 2026",["Terén: přepínač 📍 Pracoviště / 📝 Upraveno v terénu – všechny označené, vyfocené a upravené spotřebiče bez ohledu na pracoviště, s filtry; po načtení souboru z terénu se otevře sám"]],
  ["1.36","30. 11. 2026",["Terén: 📷 u spotřebiče – fotky štítků se ukládají přímo ke spotřebiči (bez psaní ID do fotky), náhledy, zvětšení, smazání, přidání z galerie","Uložit v Terénu vytvoří teren_RRMMDD.zip (zápisník + fotky ID_n.jpg); Načíst doplnění umí ZIP načíst a fotky jsou pak vidět v Terénu i na počítači","Zálohy do složky ukládají zápisník i s fotkami"]],
  ["1.35","30. 11. 2026",["Terén: značky ✓ ○ ! platí pro celý zápisník (akce na víc dní), u starších je datum „označeno 28.11.“","Zápisník rozdělený po dnech, počítadla pro celý zápisník","Obnova ze souboru z terénu vrátí i značky ✓ ○ ! a ○ jde zrušit i po obnově"]],
@@ -3460,7 +3467,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.37";
+var CUR="1.38";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

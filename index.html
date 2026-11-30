@@ -1972,10 +1972,11 @@ function showPhotoReview(rows){
   $("phApply").onclick=()=>{sync();const ok=rows.filter(x=>x.incl&&x.id&&!x.err);if(!ok.length){toast("Není vybrán žádný spotřebič s ID.");return;}
     const txt=patchFromRows(rows);closeModal();applyPatch(txt,"štítky z fotek ("+ok.length+")");};
 }
+function mimeOf(name){const e=(name.split(".").pop()||"").toLowerCase();return {zip:"application/zip",csv:"text/csv",json:"application/json",html:"text/html",txt:"text/plain"}[e]||"application/octet-stream";}
 async function saveBytes(bytes,name){
-  if(DL){try{await DL.save({filename:name,data:new Blob([bytes],{type:"text/csv"})});toast("Uloženo: "+name);return true;}catch(e){toast(e&&e.code==="declined"?"Uložení zrušeno.":"Uložení se nezdařilo.");}return false;}
+  if(DL){try{await DL.save({filename:name,data:new Blob([bytes],{type:mimeOf(name)})});toast("Uloženo: "+name);return true;}catch(e){toast(e&&e.code==="declined"?"Uložení zrušeno.":"Uložení se nezdařilo.");}return false;}
   if(window.claude&&typeof window.claude.use==="function"){toast("Ukládání souborů není v tomto zobrazení dostupné.");return false;}
-  const url=URL.createObjectURL(new Blob([bytes],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast("Uloženo do složky Stažené: "+name);return true;}
+  const url=URL.createObjectURL(new Blob([bytes],{type:mimeOf(name)}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast("Uloženo do složky Stažené: "+name);return true;}
 
 /* ---------- zobrazení pro telefon ---------- */
 let VIEW="auto";try{VIEW=localStorage.getItem("illko-view")||"auto";}catch(e){}
@@ -3300,8 +3301,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.42";
+const APP_VERSION="1.43";
 const CHANGELOG=[
+ ["1.43","30. 11. 2026",["Oprava: soubor z terénu s fotkami se v telefonu ukládá jako .zip (dřív Android připsal .zip.csv); i takový starší soubor jde načíst"]],
  ["1.42","30. 11. 2026",["Oprava: úprava v kartě spotřebiče (např. název) se v Terénu propíše do řádku hned"]],
  ["1.41","30. 11. 2026",["Terén: zápisník se otevírá tlačítkem 📒 Zápisník nahoře (okno s mazáním záznamů a tiskem), pod seznamem už není","Technik a přístroj pro měření „jinak“ jsou jen v Nastavení → Terén; upozornění, když technik není nastaven"]],
  ["1.40","30. 11. 2026",["Terén: číslo nového spotřebiče pokračuje v řadě naposledy založeného bez ohledu na pracoviště; ve formuláři je vidět, co jste založil naposledy a kde, a alternativa „další po seznamu“"]],
@@ -3495,7 +3497,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.42";
+var CUR="1.43";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

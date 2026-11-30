@@ -379,6 +379,7 @@ input.dinp{min-height:34px}.rpprev td,.rpprev th{text-align:left!important}.rppr
 .fgrp{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line-soft)}
 .frow.edited .nm::after{content:"upraveno";display:inline-block;align-self:flex-start;width:auto;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 6px}
 .fnewb{width:100%;margin-top:10px;border-style:dashed}.nidh{margin:8px 0 0;display:block!important;line-height:1.5}.nidh .chipb{margin:6px 6px 0 0}
+.ftlog b{margin-left:3px}
 .chlog{display:flex;flex-direction:column;gap:12px}
 .chlog h3{margin:0;font-family:var(--f-head);font-size:16px}
 .chlog h3 small{font-family:var(--f-ui);font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -2084,6 +2085,18 @@ function newIdHint(here){const ln=FT.lastNew;const alt=here&&here.length?nextAft
 function bottomNew(here){const ns=newIdSuggest(here);const nx=ns.id;
   if(FT.newForm&&FT.newForm.bottom)return '<div class="fcard" id="fBottomNew"><div class="fc-t">Nový spotřebič na pracovišti <b>'+esc(pathStr(FT.path))+'</b></div><div class="fid"><input id="fNewId" class="inp" autocomplete="off" value="'+esc(FT.newForm.id||nx)+'" aria-label="ID nového spotřebiče"><button class="btn primary" type="button" data-fa="newok">Založit</button><button class="btn" type="button" data-fa="clear">Zrušit</button></div>'+newIdHint(here)+'</div>';
   return '<button class="btn big fnewb" type="button" data-fa="newbottom" data-nx="'+esc(nx)+'">＋ Přidat spotřebič <span class="stats">(další: '+esc(nx)+" – "+esc(ns.why)+")</span></button>";}
+function delLogEntry(ts){const en=FT.log.find(x=>String(x.ts)===String(ts));if(!en)return;const d=liveDevs().find(x=>x.f[0]===en.id);
+  if(en.act==="manual"&&d)unmarkOther(d,en);else if(en.act==="fault"&&d)removeFault(d);
+  else if(en.act==="photo"){const p=(FT.photos&&FT.photos[en.id]||[]).find(x=>x.name===en.note);if(p){phDelete(en.id,p.k);}else{FT.log=FT.log.filter(x=>x!==en);saveFT();}}
+  else{FT.log=FT.log.filter(x=>x!==en);saveFT();}
+  renderField();if($("zapList"))zapRender();toast("Záznam odstraněn.");}
+function zapRender(){const lg=FT.log.slice().reverse();const el=$("zapList");if(!el)return;
+  el.innerHTML=lg.length?'<div class="flog">'+lg.map((e,i)=>(i===0||dateKey(lg[i-1].date)!==dateKey(e.date)?'<div class="lday">'+(dateKey(e.date)===TODAYKEY?"Dnes":esc(shortDate(e.date)))+"</div>":"")+'<div class="lrow"><span class="t">'+esc(e.time)+'</span><span><b>'+esc(e.id)+"</b> "+esc(ACT_L[e.act])+(e.res?" · "+esc(RES_CZ[e.res]||e.res):"")+(e.note?" · "+esc(e.note):"")+(e.from?" · z "+esc(e.from):"")+'<br><small class="stats">'+esc(e.loc||"")+'</small></span><button type="button" class="nb" data-zdel="'+e.ts+'" aria-label="Smazat záznam">✕</button></div>').join("")+"</div>"+
+   (dateKey(FT.log[0].date)!==TODAYKEY?'<p class="stats">Zápisník platí pro celou akci (i víc dní). Vymažte ho až po načtení souboru na počítači.</p>':""):'<p class="stats">Zatím nic. Zapisuje se sám: ✓ ○ ! ✎ 📷, nové spotřebiče a přesuny.</p>';
+  const h=$("zapHead");if(h)h.textContent=FT.log.length+" záznamů"+(FT.log.length?" · od "+shortDate(FT.log[0].date):"");}
+function openZapisnik(){$("modalRoot").innerHTML='<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" style="max-width:640px"><h2 id="mt">📒 Zápisník <small class="stats" id="zapHead"></small></h2><div class="mb" id="zapList"></div><div class="mf"><button class="btn" type="button" id="zapPrint">🖨 Tisk</button><button class="btn primary" type="button" id="mCancel">Zavřít</button></div></div></div>';
+  zapRender();$("mCancel").onclick=closeModal;$("mbg").addEventListener("click",e=>{if(e.target.id==="mbg")closeModal();const z=e.target.closest("[data-zdel]");if(z)delLogEntry(z.dataset.zdel);});
+  $("zapPrint").onclick=()=>{closeModal();RPT.type="fieldlog";saveRpt();$("btnPrint").onclick();};}
 function renderField(){
   const fv=$("fieldView");if(!S||S.demo){fv.innerHTML='<div class="box info">Nejdřív otevřete export z ILLKO Studio (tlačítko Otevřít export CSV… – v telefonu ho vyberte z OneDrivu).</div>';return;}
   fieldTech();
@@ -2104,7 +2117,7 @@ function renderField(){
     (FT.path.length?'<label class="chk" style="padding-top:0"><input type="checkbox" id="fLocSub"> jako podúroveň „'+esc(pathStr(FT.path))+'“</label>':"")+
     '<div class="fbtns"><button class="btn primary big" type="button" data-fa="locok">Vytvořit</button><button class="btn big" type="button" data-fa="loccancel">Zrušit</button></div>'+
     '<p class="stats" style="margin:0">Pracoviště se v databázi objeví, jakmile do něj založíte nebo přesunete spotřebič.</p></div>':"";
-  fv.innerHTML='<div class="fsec ftop"><div class="ftrow"><span class="stats ftc">Zápisník <b>'+lgAll+"</b>"+(FT.path.length?' · hotovo <b>'+hd+"/"+here.length+"</b>":"")+'</span><button class="btn small" type="button" data-fa="print"'+(lgAll?"":" disabled")+' title="Tisk zápisníku">🖨 Tisk</button><button class="btn small primary'+(fieldDirty()?" attn":"")+'" type="button" data-fa="export"'+(lgAll?"":" disabled")+' title="Uložit soubor pro počítač">⤓ Uložit'+(fieldDirty()?" •":"")+'</button><button class="btn small" type="button" data-fa="clearlog"'+(lgAll?"":" disabled")+' title="Vymazat zápisník">Vymazat</button></div>'+
+  fv.innerHTML='<div class="fsec ftop"><div class="ftrow"><button class="btn small ftlog" type="button" data-fa="log" title="Zobrazit zápisník">📒 Zápisník <b>'+lgAll+"</b></button><span class=\"stats ftc\">"+(FT.path.length?' · hotovo <b>'+hd+"/"+here.length+"</b>":"")+'</span><button class="btn small" type="button" data-fa="print"'+(lgAll?"":" disabled")+' title="Tisk zápisníku">🖨 Tisk</button><button class="btn small primary'+(fieldDirty()?" attn":"")+'" type="button" data-fa="export"'+(lgAll?"":" disabled")+' title="Uložit soubor pro počítač">⤓ Uložit'+(fieldDirty()?" •":"")+'</button><button class="btn small" type="button" data-fa="clearlog"'+(lgAll?"":" disabled")+' title="Vymazat zápisník">Vymazat</button></div>'+
    (fieldDirty()?'<div class="fwarn">⚠ Zápisník ještě není uložený v souboru – před odchodem dejte ⤓ Uložit.</div>':"")+
    '<div class="fid"><span class="seg" role="group" aria-label="Prefix ID">'+["S","N",""].map(p=>'<button type="button" class="btn'+(FT.prefix===p?" primary":"")+'" data-fpre="'+p+'">'+(p||"bez")+"</button>").join("")+'</span>'+
      '<input id="fId" class="inp" inputmode="numeric" autocomplete="off" placeholder="ID, např. 1234" aria-label="ID spotřebiče"><button class="btn primary" type="button" data-fa="find">Najít</button><button class="btn" type="button" data-fa="scan" title="Načíst QR nebo čárový kód kamerou" aria-label="Načíst kód kamerou">QR</button></div></div>'+
@@ -2113,12 +2126,7 @@ function renderField(){
    '<div class="fsec"><div class="fhead"><b>Pracoviště</b>'+(FT.path.length?'<span class="stats">hotovo <b>'+hd+" / "+here.length+"</b></span>":"")+'</div><div class="fsel">'+sels+'</div><button class="btn" type="button" data-fa="newloc">＋ Nové pracoviště</button>'+locForm+"</div>"+
    '<div class="fsec"><button class="btn big" type="button" data-fa="newbtn" style="flex:none">＋ Nový spotřebič</button>'+card+"</div>"+
    (FT.path.length?'<div class="fsec"><div class="fhead"><b>Spotřebiče na pracovišti</b></div><div class="stats flegend"><b>✓</b> změřeno REVEXem · <b>○</b> měřeno jinak · <b>!</b> závada · <b>✎</b> poznámka · <b>–</b> zatím nic · <span class="overdue">oranžové datum</span> = prošlá revize</div><div class="flist" id="fList">'+(here.map(d=>rowHtmlF(d,cur&&cur.uid===d.uid?" sel":"")).join("")||'<p class="stats">Žádné aktivní spotřebiče.</p>')+"</div>"+bottomNew(here)+"</div>":""))+
-   '<div class="fsec"><div class="fhead"><b>Zápisník</b><span class="stats">'+lg.length+" záznamů"+(lg.length?" · od "+esc(shortDate(FT.log[0].date)):"")+"</span></div>"+
-     (lg.length?'<div class="flog">'+lg.map((e,i)=>(i===0||dateKey(lg[i-1].date)!==dateKey(e.date)?'<div class="lday">'+(dateKey(e.date)===TODAYKEY?"Dnes":esc(shortDate(e.date)))+"</div>":"")+'<div class="lrow"><span class="t">'+esc(e.time)+'</span><span><b>'+esc(e.id)+"</b> "+esc(ACT_L[e.act])+(e.res?" · "+esc(RES_CZ[e.res]||e.res):"")+(e.note?" · "+esc(e.note):"")+(e.from?" · z "+esc(e.from):"")+'<br><small class="stats">'+esc(e.loc||"")+'</small></span><button type="button" class="nb" data-fdel="'+e.ts+'" aria-label="Smazat záznam">✕</button></div>').join("")+"</div>":'<p class="stats">Zatím nic.</p>')+
-     (lg.length&&dateKey(FT.log[0].date)!==TODAYKEY?'<p class="stats">Zápisník platí pro celou akci (i víc dní). Vymažte ho až po načtení souboru na počítači.</p>':"")+"</div>"+
-   '<div class="fsec"><details><summary class="stats">Technik a přístroj pro měření „jinak“</summary><div class="grid" style="margin-top:8px">'+
-     '<div class="fld"><label for="fTech">Jméno</label><input id="fTech" class="inp" value="'+esc(FT.tech)+'"></div><div class="fld"><label for="fTechS">Příjmení</label><input id="fTechS" class="inp" value="'+esc(FT.techS)+'"></div>'+
-     '<div class="fld"><label for="fDev">Přístroj (jiný než REVEX)</label><input id="fDev" class="inp" value="'+esc(FT.dev)+'"></div><div class="fld"><label for="fDevSn">Výr. č. přístroje</label><input id="fDevSn" class="inp" value="'+esc(FT.devSn)+'"></div></div></details></div>';
+   '';
   const n=$("fNote");if(n)n.focus();
   renderStats();
 }
@@ -2164,13 +2172,11 @@ $("fieldView").addEventListener("click",e=>{
   const ffb=e.target.closest("[data-ff]");if(ffb){FT.lf=ffb.dataset.ff;saveFT();renderField();return;}
   const fgo=e.target.closest("[data-fgo]");if(fgo){try{FT.path=JSON.parse(fgo.dataset.fgo)||[];}catch(x){FT.path=[];}FT.view="loc";saveFT();renderField();window.scrollTo(0,0);return;}
   const pre=e.target.closest("[data-fpre]");if(pre){FT.prefix=pre.dataset.fpre;saveFT();const v=$("fId").value;renderField();$("fId").value=v;$("fId").focus();return;}
-  const del=e.target.closest("[data-fdel]");if(del){const en=FT.log.find(x=>String(x.ts)===del.dataset.fdel);if(!en)return;const d=liveDevs().find(x=>x.f[0]===en.id);
-    if(en.act==="manual"&&d)unmarkOther(d,en);else if(en.act==="fault"&&d&&dateKey(en.date)===TODAYKEY)removeFault(d);else{FT.log=FT.log.filter(x=>x!==en);saveFT();}
-    renderField();toast("Záznam odstraněn.");return;}
+  const del=e.target.closest("[data-fdel]");if(del){delLogEntry(del.dataset.fdel);return;}
   const fi=e.target.closest("[data-fi]");
   if(fi){const d=S.byUid.get(+fi.dataset.uid);const k=fi.dataset.fi;curUid=d.uid;const st=dayState(d.f[0]);
     if(k==="r"){const ex=todayActs(d.f[0]).find(x=>x.act==="revex");if(ex){FT.log=FT.log.filter(x=>x!==ex);saveFT();fb("undo");toast("Zrušeno ✓ u "+d.f[0]+".");}else{addLog({act:"revex",id:d.f[0]});fb("ok");toast("✓ "+d.f[0]+" změřeno REVEXem.");}FT.open=null;renderField();return;}
-    if(k==="o"){if(st.o){unmarkOther(d,st.o);fb("undo");toast("Zrušeno ○ u "+d.f[0]+".");}else{markOther(d);fb("other");toast("○ "+d.f[0]+" měřeno jinak"+(st.f?" – nevyhověl (závada)":" – vyhovuje")+".");}FT.open=null;renderField();return;}
+    if(k==="o"){if(st.o){unmarkOther(d,st.o);fb("undo");toast("Zrušeno ○ u "+d.f[0]+".");}else{markOther(d);fb("other");toast("○ "+d.f[0]+" měřeno jinak"+(st.f?" – nevyhověl (závada)":" – vyhovuje")+"."+(FT.tech||FT.techS?"":" Pozor: není nastaven technik – Soubor → Nastavení → Terén."));}FT.open=null;renderField();return;}
     FT.open=FT.open&&FT.open.uid===d.uid&&FT.open.kind===k?null:{uid:d.uid,kind:k};renderField();scrollRow(d.uid);return;}
   const fj=e.target.closest("[data-fj]");
   if(fj&&FT.open){const d=S.byUid.get(FT.open.uid);const v=fj.dataset.fj;
@@ -2181,6 +2187,7 @@ $("fieldView").addEventListener("click",e=>{
     if(v==="noteok"){if(!txt){toast("Napište poznámku.");return;}addLog({act:"note",id:d.f[0],note:txt});FT.open=null;toast("Poznámka uložena do zápisníku.");renderField();return;}}
   const row=e.target.closest("[data-fuid]");if(row){openDetail(+row.dataset.fuid);return;}
   const b=e.target.closest("[data-fa]");if(!b)return;const a=b.dataset.fa;const d=FT.cur&&FT.cur.uid?S.byUid.get(FT.cur.uid):null;
+  if(a==="log"){openZapisnik();return;}
   if(a==="find")fieldFind();
   else if(a==="scan")scanCode(t=>{$("fId").value=t;const r=findId(t);if(!r.d){const m=/[A-Za-z]{0,3}\d{2,}/.exec(t);if(m)$("fId").value=m[0];}fieldFind();});
   else if(a==="clear"){FT.cur=null;FT.newForm=false;FT.open=null;renderField();}
@@ -2651,7 +2658,7 @@ const HELP=[
 <p><b>📝 Upraveno v terénu</b> (přepínač nahoře vedle 📍 Pracoviště): všechny spotřebiče, u kterých jste v terénu něco označil (✓ ○ ! ✎), vyfotil nebo přepsal údaj – <b>bez ohledu na pracoviště</b>, seskupené podle umístění. Filtry: ✓ REVEX, ○ jinak, ! závada, ✎ pozn., 📷 foto, upravené údaje, nové. „Otevřít pracoviště“ přepne na dané pracoviště. Po načtení souboru z terénu na počítači se tento pohled otevře sám.</p>
 <p><b>Akce na víc dní:</b> značky ✓ ○ ! platí pro celý zápisník, ne jen pro dnešek. Druhý den otevřete editor ve stejném telefonu → Pokračovat v práci a pokračujete; u značek z dřívějška je malé „označeno 28.11.“. Zápisník je rozdělený po dnech. Vymažte ho až po načtení souboru na počítači.</p>
 <p><b>Obnova v telefonu</b> (vymazaný prohlížeč, jiný telefon): Otevřít export CSV (stejný jako na začátku akce) → Načíst doplnění → poslední <code>teren_RRMMDD.csv</code>. Vrátí se údaje, nové spotřebiče, měření i zápisník se všemi značkami ✓ ○ !.</p>
-<p>Technika a přístroj pro měření „jinak“ nastavíte dole v Terénu (pamatuje se). Lišta se zápisníkem a hledáním ID zůstává při posouvání nahoře. V nabídce <b>Zobrazení → Řádky v Terénu: kompaktní</b> se vejde víc spotřebičů na obrazovku.</p>`],
+<p><b>📒 Zápisník</b> otevřete tlačítkem nahoře v Terénu (vedle Tisk / Uložit); dole v seznamu už není. Technika a přístroj pro měření „jinak“ nastavíte v <b>Soubor → Nastavení → Terén</b> (pamatuje se). Lišta se zápisníkem a hledáním ID zůstává při posouvání nahoře. V nabídce <b>Zobrazení → Řádky v Terénu: kompaktní</b> se vejde víc spotřebičů na obrazovku.</p>`],
 ["seznam","Záložka Seznam a detail spotřebiče",`
 <p>Polopatě: <b>klasický seznam všech spotřebičů.</b> Kliknutím na řádek se vpravo otevře <b>detail</b> se všemi údaji a měřeními.</p>
 <h4>Výběr řádků</h4>
@@ -3291,8 +3298,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.40";
+const APP_VERSION="1.41";
 const CHANGELOG=[
+ ["1.41","30. 11. 2026",["Terén: zápisník se otevírá tlačítkem 📒 Zápisník nahoře (okno s mazáním záznamů a tiskem), pod seznamem už není","Technik a přístroj pro měření „jinak“ jsou jen v Nastavení → Terén; upozornění, když technik není nastaven"]],
  ["1.40","30. 11. 2026",["Terén: číslo nového spotřebiče pokračuje v řadě naposledy založeného bez ohledu na pracoviště; ve formuláři je vidět, co jste založil naposledy a kde, a alternativa „další po seznamu“"]],
  ["1.39","30. 11. 2026",["Terén: fotky se v seznamu nezobrazují – jen číslo u 📷, zobrazí se tlačítkem Zobrazit fotky","Tlačítko ＋ Přidat spotřebič dole pod seznamem pracoviště s předvyplněným dalším číslem po posledním spotřebiči"]],
  ["1.38","30. 11. 2026",["Terén: 📷 otevře panel s volbou Vyfotit / Z galerie (na počítači Vybrat ze souboru) a s náhledy fotek – stejně v telefonu i na počítači"]],
@@ -3484,7 +3492,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.40";
+var CUR="1.41";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

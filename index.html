@@ -966,7 +966,9 @@ function renderTable(){
   const sa=$("selAll");if(sa){sa.checked=lastList.length>0&&lastList.every(d=>sel.has(d.uid));}
   renderStats();
 }
-function updateRow(d){if(isMobile()){const c=document.querySelector('.mcard[data-uid="'+d.uid+'"]');if(c){const t=document.createElement("div");t.innerHTML=cardHtml(d);c.replaceWith(t.firstChild);}renderStats();return;}
+let fRT=null;
+function updateRow(d){if(mode==="field"){clearTimeout(fRT);fRT=setTimeout(()=>{if(mode==="field"){const y=window.scrollY;const ae=document.activeElement;renderField();if(ae&&!ae.isConnected)window.scrollTo(0,y);}},250);renderStats();return;}
+  if(isMobile()){const c=document.querySelector('.mcard[data-uid="'+d.uid+'"]');if(c){const t=document.createElement("div");t.innerHTML=cardHtml(d);c.replaceWith(t.firstChild);}renderStats();return;}
   if(mode!=="list"){G.rows.forEach((x,r)=>{if(x===d||Object.getPrototypeOf(x)===d)paintRow(r);});renderStats();return;}const tr=document.querySelector('tr[data-uid="'+d.uid+'"]');if(tr){const t=document.createElement("tbody");t.innerHTML=rowHtml(d);tr.replaceWith(t.firstChild);}renderStats();}
 function renderFbar(){const el=$("fbar");if(!colFilters.size){el.hidden=true;el.innerHTML="";return;}el.hidden=false;
   if(mode==="sum"||mode==="field"){el.hidden=true;return;}
@@ -3298,8 +3300,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.41";
+const APP_VERSION="1.42";
 const CHANGELOG=[
+ ["1.42","30. 11. 2026",["Oprava: úprava v kartě spotřebiče (např. název) se v Terénu propíše do řádku hned"]],
  ["1.41","30. 11. 2026",["Terén: zápisník se otevírá tlačítkem 📒 Zápisník nahoře (okno s mazáním záznamů a tiskem), pod seznamem už není","Technik a přístroj pro měření „jinak“ jsou jen v Nastavení → Terén; upozornění, když technik není nastaven"]],
  ["1.40","30. 11. 2026",["Terén: číslo nového spotřebiče pokračuje v řadě naposledy založeného bez ohledu na pracoviště; ve formuláři je vidět, co jste založil naposledy a kde, a alternativa „další po seznamu“"]],
  ["1.39","30. 11. 2026",["Terén: fotky se v seznamu nezobrazují – jen číslo u 📷, zobrazí se tlačítkem Zobrazit fotky","Tlačítko ＋ Přidat spotřebič dole pod seznamem pracoviště s předvyplněným dalším číslem po posledním spotřebiči"]],
@@ -3492,7 +3495,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.41";
+var CUR="1.42";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

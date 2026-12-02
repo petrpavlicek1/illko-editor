@@ -380,6 +380,20 @@ input.dinp{min-height:34px}.rpprev td,.rpprev th{text-align:left!important}.rppr
 .frow.edited .nm::after{content:"upraveno";display:inline-block;align-self:flex-start;width:auto;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 6px}
 .fnewb{width:100%;margin-top:10px;border-style:dashed}.nidh{margin:8px 0 0;display:block!important;line-height:1.5}.nidh .chipb{margin:6px 6px 0 0}
 .ftlog b{margin-left:3px}
+:root{--rt-il:#3d4a57;--rt-ph:#b45309;--rt-cl:#4338ca;--rt-ed:#0b6b5c}
+:root[data-theme="dark"]{--rt-il:#a9b8c7;--rt-ph:#f5a524;--rt-cl:#a5b4fc;--rt-ed:#4cc3ab}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rt-il:#a9b8c7;--rt-ph:#f5a524;--rt-cl:#a5b4fc;--rt-ed:#4cc3ab}}
+.rt-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}.rt-legend span{display:inline-flex;align-items:center;gap:6px}.rt-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.rt-fig svg.rt-h{width:100%;height:auto;display:block}.rt-fig .rtl{fill:var(--fg);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.rt-v{display:none;list-style:none;margin:0;padding:0}.rt-v li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);margin-bottom:4px;border-radius:0 6px 6px 0}
+.rt-v small{display:block;color:var(--c);font-weight:600}.rn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center}
+@media (max-width:700px){.rt-fig svg.rt-h{display:none}.rt-v{display:block}}
+body.mobile .rt-fig svg.rt-h{display:none}body.mobile .rt-v{display:block}
+.rt-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}
+.rt-st{display:flex;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
+.rt-st h5{margin:0;font-size:15.5px}.rt-st .rtw{font-size:12.5px;font-weight:600}.rt-st p{margin:4px 0 0}.rtr b{color:var(--muted);font-weight:600;margin-right:4px}
+.rtwarn{color:var(--bad);font-size:13px}.rt-scroll{overflow-x:auto}
+.rt-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}.rt-case{border-left:4px solid var(--accent);padding:2px 0 2px 12px}.rt-case p{margin:2px 0 0;font-size:13.5px}
 .chlog{display:flex;flex-direction:column;gap:12px}
 .chlog h3{margin:0;font-family:var(--f-head);font-size:16px}
 .chlog h3 small{font-family:var(--f-ui);font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -2488,6 +2502,45 @@ function diagFlow(){return svgDiagram(980,410,[
   {id:"tisk",x:810,y:320,w:160,h:58,lines:["Tisk / PDF","sestavy, zápisník"]}
 ],[["rev","il1","r","l"],["il1","exp","r","l"],["exp","ed","r","l0.49"],["ed","sav","r0.49","l"],["sav","il2","b","t"],
   ["tel","ter","r","l"],["ter","ed","r","b0.25"],["foto","cl","r","l"],["cl","dop","r","l"],["dop","ed","r","b0.5"],["ed","tisk","b0.85","l"]],"Koloběh dat – kudy tečou soubory (čísla 1–6 = hlavní kolo, dole vstupy z terénu a z fotek)");}
+/* ---- mapa celého postupu (nápověda) ---- */
+const RT_L={il:{n:"ILLKO Studio",c:"var(--rt-il)",w:"Počítač · ILLKO Studio"},ph:{n:"Telefon",c:"var(--rt-ph)",w:"Telefon · aplikace ILLKO editor"},cl:{n:"Claude",c:"var(--rt-cl)",w:"Počítač · Claude"},ed:{n:"Editor",c:"var(--rt-ed)",w:"Počítač · ILLKO editor"}};
+const RT_LANES=["il","ph","cl","ed"];
+const RT_S=[
+{l:"il",t:"Export z ILLKO",s:"Export",do:"V ILLKO Studio exportujte všechna měření do CSV.",click:"",out:"export_….csv → Claude_Illko\\Exporty",warn:""},
+{l:"ph",t:"Export do telefonu",s:"Otevřít export",do:"V aplikaci v telefonu otevřete export z OneDrivu. Terén pak zná spotřebiče a pracoviště.",click:"Soubor → Otevřít export CSV…",out:"",warn:"Každou akci začněte čerstvým exportem, ať telefon zná i minule založené spotřebiče."},
+{l:"ph",t:"Práce v terénu",s:"Terén",do:"Vyberte pracoviště, u spotřebiče ✓ REVEX, ○ jinak, ! závada, ✎ poznámka, 📷 fotky štítku; nové spotřebiče tlačítkem ＋ Přidat spotřebič (číslo pokračuje v řadě).",click:"záložka Terén",out:"",warn:"Technika pro ○ nastavíte v Soubor → Nastavení → Terén."},
+{l:"ph",t:"Uložit terén",s:"⤓ Uložit",do:"Na konci každého dne uložte zápisník i s fotkami. Akce může pokračovat další den – nic nemažte.",click:"Terén → ⤓ Uložit",out:"teren_RRMMDD.zip → Claude_Illko",warn:"Dokud nesvítí uloženo, je všechno jen v telefonu."},
+{l:"il",t:"REVEX do ILLKO",s:"Přenos REVEX",do:"Doma přeneste měření z REVEXmax do ILLKO Studio jako obvykle.",click:"",out:"",warn:""},
+{l:"il",t:"Nový export",s:"Nový export",do:"Znovu exportujte všechna měření – teď už obsahuje i dnešní měření REVEXem.",click:"",out:"export_….csv → Claude_Illko\\Exporty",warn:""},
+{l:"cl",t:"Štítky z fotek",s:"Claude",do:"Claude přečte ZIP z terénu a nový export, přečte štítky z fotek (ID je v názvu fotky) a dohledá údaje na internetu.",click:"Soubor → Štítky z fotek…|nebo napište „zpracuj terén“",out:"doplneni_RRMMDD.csv → Claude_Illko\\Doplneni",warn:"Bez fotek tento krok vynechte."},
+{l:"ed",t:"Spojit tři soubory",s:"① ② ③",do:"V editoru na počítači v tomto pořadí: ① nový export, ② soubor z terénu, ③ doplnění od Clauda.",click:"① Soubor → Otevřít export|②③ Soubor → Načíst doplnění…",out:"",warn:"Pořadí ② před ③: terén zakládá nové spotřebiče, na které doplnění navazuje."},
+{l:"ed",t:"Kontrola a úpravy",s:"Kontrola",do:"Terén → 📝 Upraveno v terénu (vše z terénu), Doplňování (nedoplněné), Kontrola měření (mimo limit červeně), tisk zápisníku závad.",click:"Terén · Doplňování · Kontrola měření · 🖨 Tisk",out:"",warn:"Závady a poznámky ze zápisníku se do dat nepropisují – vyřešte je ručně."},
+{l:"ed",t:"Uložit pro ILLKO",s:"Uložit CSV",do:"Editor data zkontroluje; chyby opravte, upozornění projděte.",click:"Uložit CSV pro import",out:"…_import.csv",warn:""},
+{l:"il",t:"Import do ILLKO",s:"Import",do:"Založte novou prázdnou databázi a do ní CSV naimportujte. Zkontrolujte, pak v telefonu vymažte zápisník.",click:"ILLKO: nová databáze → Import",out:"",warn:"Do stávající databáze se změněné údaje spotřebičů nepropíšou."}];
+const RT_FILES=[["export_….csv","ILLKO Studio (krok 1 a 6)","Claude_Illko\\Exporty","telefon (2), Claude (7), editor (8 ①)"],["teren_RRMMDD.zip","telefon, ⤓ Uložit (4)","Claude_Illko","Claude (7), editor (8 ②)"],["doplneni_RRMMDD.csv","Claude (7)","Claude_Illko\\Doplneni","editor (8 ③)"],["…_import.csv","editor, Uložit CSV pro import (10)","kam zvolíte","ILLKO – nová databáze (11)"],["zaloha_….csv / .zip","editor – zálohy","složka záloh / Stažené","jen při obnově: Otevřít export + Načíst doplnění"]];
+const RT_CASES=[["Bez fotek","Krok 7 vynechte. V editoru: ① export, ② teren, kontrola."],["Jen REVEX, v telefonu nic","Kroky 2–4 a 7 odpadají: export → editor → kontrola → import."],["Akce na víc dní","Telefon si práci pamatuje: druhý den Pokračovat v práci. Každý večer ⤓ Uložit; na počítač stačí nejnovější teren soubor – obsahuje všechny dny."],["Ztracená data v telefonu","Otevřít export (stejný jako na začátku) → Načíst doplnění → poslední teren soubor. Vrátí se značky, údaje, fotky i zápisník."],["Kdy vymazat zápisník","Až po importu do ILLKO (krok 11). Pak začněte další akci s čerstvým exportem."],["Něco nesedí","Nic nemažte, uložte zálohu a pošlete Claudovi screenshot nebo soubor."]];
+function routeSvgH(){const W=1000,padL=120,padR=30,top=20,lh=104,H=top+lh*4+16,n=RT_S.length,step=(W-padL-padR)/(n-1);
+  const X=i=>padL+i*step,Y=l=>top+RT_LANES.indexOf(l)*lh+lh/2;let g="";
+  RT_LANES.forEach((l,i)=>{const y=top+i*lh;g+='<rect x="0" y="'+y+'" width="'+W+'" height="'+lh+'" style="fill:'+RT_L[l].c+';opacity:'+(i%2?.08:.13)+'"/><text x="12" y="'+(y+lh/2+5)+'" font-size="14" font-weight="800" style="fill:'+RT_L[l].c+'">'+RT_L[l].n+"</text>";});
+  [[3,6],[5,6],[3,7],[5,7]].forEach(([a,b],k)=>{const x1=X(a),y1=Y(RT_S[a].l),x2=X(b),y2=Y(RT_S[b].l),mx=(x1+x2)/2,off=k%2?12:-12;
+    g+='<path d="M'+x1+" "+y1+" C "+mx+" "+(y1+off)+", "+mx+" "+(y2+off)+", "+x2+" "+y2+'" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#rtah)"/>';});
+  let d="M"+X(0)+" "+Y(RT_S[0].l);for(let i=1;i<n;i++){const x0=X(i-1),y0=Y(RT_S[i-1].l),x=X(i),y=Y(RT_S[i].l);d+=y0===y?" L"+x+" "+y:" C "+(x0+step*.55)+" "+y0+", "+(x-step*.55)+" "+y+", "+x+" "+y;}
+  g+='<path d="'+d+'" fill="none" style="stroke:var(--fg)" stroke-width="5" stroke-linecap="round" opacity=".85"/>';
+  const tick=(x,y,t,c)=>{const w=t.length*7.4+18;return '<rect x="'+(x-w/2)+'" y="'+(y-12)+'" width="'+w+'" height="24" rx="5" style="fill:var(--panel);stroke:'+c+'" stroke-width="1.5"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:'+c+'">'+t+"</text>";};
+  RT_S.forEach((x,i)=>{const cx=X(i),cy=Y(x.l),c=RT_L[x.l].c,up=i%2===0;
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="17" style="fill:'+c+';stroke:var(--panel)" stroke-width="4"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">'+(i+1)+"</text>";
+    g+='<text x="'+cx+'" y="'+(up?cy-27:cy+40)+'" text-anchor="middle" font-size="13" font-weight="700" class="rtl">'+esc(x.s)+"</text>";});
+  g+=tick((X(0)+X(1))/2,top+lh*1.02,"export.csv",RT_L.il.c)+tick((X(3)+X(6))/2+step*.2,top+lh*2.02,"teren.zip",RT_L.ph.c)+tick((X(5)+X(6))/2,top+lh*1.55,"nový export",RT_L.il.c)+tick((X(6)+X(7))/2,top+lh*3.02,"doplneni.csv",RT_L.cl.c)+tick((X(9)+X(10))/2,top+lh*2.2,"import.csv",RT_L.ed.c);
+  return '<svg class="rt-h" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Mapa postupu v 11 krocích"><defs><marker id="rtah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>'+g+"</svg>";}
+function routeListV(){return '<ol class="rt-v">'+RT_S.map((x,i)=>'<li style="--c:'+RT_L[x.l].c+'"><span class="rn">'+(i+1)+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(RT_L[x.l].n)+(x.out?" → "+esc(x.out.split(" → ")[0]):"")+"</small></span></li>").join("")+"</ol>";}
+function routeHelp(){
+  return '<p class="rt-legend">'+RT_LANES.map(l=>'<span><i style="background:'+RT_L[l].c+'"></i>'+RT_L[l].w+"</span>").join("")+'</p>'+
+   '<figure class="diag rt-fig">'+routeSvgH()+routeListV()+'<figcaption>Jedna trasa, čtyři místa. Soubory jsou „jízdenky“ mezi zastávkami; čárkovaně = kam soubor putuje.</figcaption></figure>'+
+   '<h4>Krok za krokem</h4><div class="rt-steps">'+RT_S.map((x,i)=>'<article class="rt-st"><div class="rn" style="background:'+RT_L[x.l].c+'">'+(i+1)+'</div><div><h5>'+esc(x.t)+'</h5><div class="rtw" style="color:'+RT_L[x.l].c+'">'+esc(RT_L[x.l].w)+'</div><p>'+esc(x.do)+"</p>"+
+     (x.click?'<p class="rtr"><b>Klikněte</b> '+x.click.split("|").map(c=>"<kbd>"+esc(c)+"</kbd>").join(" ")+"</p>":"")+(x.out?'<p class="rtr"><b>Výsledek</b> <code>'+esc(x.out)+"</code></p>":"")+(x.warn?'<p class="rtwarn">'+esc(x.warn)+"</p>":"")+"</div></article>").join("")+"</div>"+
+   '<h4>Soubory na jednom místě</h4><div class="rt-scroll"><table class="ht"><tr><th>Soubor</th><th>Kdo ho vytvoří</th><th>Kam se uloží</th><th>Kde se použije</th></tr>'+RT_FILES.map(r=>"<tr><td><code>"+esc(r[0])+"</code></td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td><td>"+esc(r[3])+"</td></tr>").join("")+"</table></div>"+
+   '<p class="stats">RRMMDD = datum, např. 261202 = 2. 12. 2026. Složky jsou v OneDrivu, takže jsou stejné v telefonu i v počítači.</p>'+
+   '<h4>Když je to jinak</h4><div class="rt-cases">'+RT_CASES.map(c=>'<div class="rt-case"><b>'+esc(c[0])+"</b><p>"+esc(c[1])+"</p></div>").join("")+"</div>";}
 function diagSteps(){const A=10,B=245,C=495,D=755;return svgDiagram(1000,640,[
   {id:"h1",x:A,y:8,w:205,h:32,lines:["1. V TERÉNU"],cls:"dq"},{id:"h2",x:B,y:8,w:215,h:32,lines:["2. DOMA – PŘÍPRAVA"],cls:"dq"},
   {id:"h3",x:C,y:8,w:215,h:32,lines:["SOUBORY v Claude_Illko"],cls:"dq"},{id:"h4",x:D,y:8,w:235,h:32,lines:["3. EDITOR NA POČÍTAČI"],cls:"dq"},
@@ -2553,15 +2606,9 @@ const HELP=[
 <li>automatické ukládání rozpracované práce, historii a Zpět / Vpřed.</li>
 </ul>
 <div class="hbox">Nejdůležitější věta celé nápovědy: <b>upravený soubor importujte do NOVÉ PRÁZDNÉ databáze ILLKO Studio.</b> Proč – viz kapitola Koloběh práce.</div>`],
-["postup","Postup krok za krokem: terén → editor → ILLKO",`
-<p>Polopatě: <b>tři zdroje (REVEX, telefon, fotky) → tři soubory → editor je spojí → jeden CSV do ILLKO.</b></p>
-@@DIAG4@@
-<ol><li><b>V terénu:</b> měříte REVEXem; v telefonu (záložka Terén) označujete ○ měřeno jinak, ! závada, ✎ poznámka, zakládáte nové spotřebiče; fotíte štítky s ID.</li>
-<li><b>Doma:</b> přenos REVEXu do ILLKO → export všech měření do <code>Claude_Illko\\Exporty</code>. V telefonu Terén → ⤓ Uložit → <code>teren_RRMMDD.csv</code> do OneDrivu. Fotky do <code>Claude_Illko\\Foto</code> → Soubor → Štítky z fotek… (Claude) → <code>doplneni_RRMMDD.csv</code>. Claude si přitom přečte export i <code>teren_RRMMDD.csv</code> – proto ho uložte do Claude_Illko <b>před</b> zpracováním fotek.</li>
-<li><b>Editor:</b> ① Otevřít export → ② Načíst doplnění: teren → ③ Načíst doplnění: doplneni → ④ zkontrolovat → ⑤ Uložit CSV pro import.</li>
-<li><b>ILLKO:</b> ⑥ nová prázdná databáze → import.</li></ol>
-<p><b>teren_RRMMDD.csv</b> je jen „most“ z telefonu do počítače – editor v telefonu a v počítači o sobě nevědí. Přenese: ○ a ! měření, nové spotřebiče a přesuny, <b>všechny údaje, které jste v telefonu přepsal</b> (název, třída, výr. č., hodnoty měření…) a <b>celý zápisník</b> (pak ho jde vytisknout i na počítači: Tisk → Zápisník z terénu). Načte se jednou (krok ②) a pak už není potřeba.</p>
-<p>Co přenést nejde: <b>smazání</b> údaje nebo spotřebiče v telefonu (prázdná buňka v doplnění = beze změny). To udělejte až na počítači.</p>`],
+["postup","Postup krok za krokem: od exportu po import do ILLKO",`
+<p>Polopatě: <b>začíná a končí v ILLKO Studio; mezi tím telefon v terénu, Claude čte štítky a editor na počítači všechno spojí.</b></p>
+@@ROUTE@@`],
 ["mapa","Mapa programu (diagramy)",`
 <p>Polopatě: <b>tři obrázky, ze kterých je vidět celé fungování na jeden pohled.</b> Podrobnosti ke každé části jsou v dalších kapitolách.</p>
 <h4>1. Koloběh dat</h4><p>Kudy tečou soubory mezi přístrojem, ILLKO Studio, editorem, telefonem a Claudem. Čárkovaná šipka = další kolo (příští revize).</p>
@@ -2846,7 +2893,7 @@ const HELP=[
 <li>Úložiště: automatické ukládání a historie v IndexedDB prohlížeče, nastavení (filtry sloupců, limity, terén) v localStorage.</li></ul>`]
 ];
 const HELP_FOR_MODE={sum:"prehled",field:"teren",list:"seznam",fill:"excel",meas:"excel"};
-function helpHtml(h){return h.replace("@@DIAG4@@",diagSteps()).replace("@@DIAG1@@",diagFlow()).replace("@@DIAG2@@",diagMap()).replace("@@DIAG3@@",diagField());}
+function helpHtml(h){return h.replace("@@ROUTE@@",routeHelp()).replace("@@DIAG4@@",diagSteps()).replace("@@DIAG1@@",diagFlow()).replace("@@DIAG2@@",diagMap()).replace("@@DIAG3@@",diagField());}
 function openHelp(id){
   const sec=id||HELP_FOR_MODE[mode]||"uvod";
   $("modalRoot").innerHTML='<div class="modal-bg" id="mbg"><div class="modal help" role="dialog" aria-modal="true" aria-label="Nápověda"><div class="rp-top"><h2>Nápověda <small class="stats">v'+APP_VERSION+'</small></h2><div class="rp-act"><input id="hSearch" class="inp" type="search" placeholder="Hledat v nápovědě…" aria-label="Hledat v nápovědě"><button class="btn" id="hPrint" type="button">🖨 Tisk</button><button class="btn primary" id="mOk" type="button">Zavřít</button></div></div>'+
@@ -3301,8 +3348,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.43";
+const APP_VERSION="1.44";
 const CHANGELOG=[
+ ["1.44","2. 12. 2026",["Nápověda: kapitola Postup krok za krokem je nově celá mapa procesu – 11 zastávek od exportu po import, kroky s tlačítky a výsledky, přehled souborů a výjimky"]],
  ["1.43","30. 11. 2026",["Oprava: soubor z terénu s fotkami se v telefonu ukládá jako .zip (dřív Android připsal .zip.csv); i takový starší soubor jde načíst"]],
  ["1.42","30. 11. 2026",["Oprava: úprava v kartě spotřebiče (např. název) se v Terénu propíše do řádku hned"]],
  ["1.41","30. 11. 2026",["Terén: zápisník se otevírá tlačítkem 📒 Zápisník nahoře (okno s mazáním záznamů a tiskem), pod seznamem už není","Technik a přístroj pro měření „jinak“ jsou jen v Nastavení → Terén; upozornění, když technik není nastaven"]],
@@ -3497,7 +3545,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.43";
+var CUR="1.44";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

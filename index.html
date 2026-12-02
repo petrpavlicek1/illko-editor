@@ -582,9 +582,13 @@ body.mobile .mnav .mtab{flex:1 1 0;padding:6px 2px!important}
 .gbar .ddpop .grp{border:none;padding:0;background:none}
 .fmore .ddpop{left:auto;right:0;min-width:220px;gap:2px;padding:6px}
 .fmore .mi[disabled]{opacity:.45}
-aside.tside{position:fixed;top:0;right:0;bottom:0;width:340px;background:var(--panel);border-left:1px solid var(--line);z-index:19;display:flex;flex-direction:column;padding:10px 10px 0;gap:8px}
-body.has-tside .wrap{margin-right:340px}
-@media (min-width:1100px){body.has-tside.has-detail .wrap{margin-right:min(560px,100%)}}
+aside.tside{position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--panel);border-right:1px solid var(--line);z-index:19;display:flex;flex-direction:column;padding:10px 10px 0;gap:8px}
+body.has-tside .wrap{margin-left:340px}
+.tsic{display:flex;gap:5px;margin-top:5px}
+.tsic .fi{width:30px;height:26px;font-size:13px!important;cursor:default;opacity:.35}
+.tsic .fi.on,.tsic .fi.onbad,.tsic .fi.has{opacity:1}.tsic .fi.has{border-color:var(--accent);color:var(--accent)}
+.tsic button.fi{cursor:pointer}
+.tsic .fiph b{top:-6px;right:-6px;font-size:10px;min-width:15px;height:15px;line-height:15px}
 .ts-h{display:flex;align-items:center;gap:8px}.ts-h b{font-size:15px}.ts-h .stats{flex:1}
 .tside .fchips{display:flex;flex-wrap:wrap;gap:4px}
 .ts-list{overflow:auto;flex:1;display:flex;flex-direction:column;gap:4px;padding-bottom:12px}
@@ -724,7 +728,7 @@ body.mobile .ftop .ftc{text-align:center}
     </div></details>
     <details class="colpick" id="colPick" hidden><summary class="btn small">Zobrazené sloupce ▾</summary><div class="cp-pop" id="cpPop"></div></details>
     <span class="grp" id="resGrp" hidden><span>Hodnocení vybraných</span><button class="btn small" type="button" data-res="Passed">Vyhověl</button><button class="btn small" type="button" data-res="Failed">Nevyhověl</button><button class="btn small" type="button" data-res="N/A">N/A</button></span>
-    <button class="btn small" id="tsBtn" type="button" hidden title="Ukázat vpravo panel s tím, co se dělalo v terénu">◧ Terén</button>
+    <button class="btn small" id="tsBtn" type="button" hidden title="Ukázat vlevo panel s tím, co se dělalo v terénu">◧ Terén</button>
     <button class="btn small" id="gUndo" type="button" hidden>Zpět</button>
   </div>
 
@@ -852,6 +856,7 @@ function load(text,enc,fileName,isDemo){
   }
   st.origCount=st.devs.length;st.origMeas=st.order.length;
   finishLoad(st,isDemo);
+  if(!isDemo&&typeof draftOnOpen==="function")draftOnOpen();
 }
 function finishLoad(st,isDemo){
   if(typeof colFilters!=="undefined")colFilters.clear();
@@ -2145,12 +2150,13 @@ function renderTside(){const el=$("tside"),av=tsideAvail(),show=av&&TSIDE;
   let last=null;
   for(const d of list){const ps=pathStr(devPath(d))||"(bez umístění)";if(ps!==last){h+='<div class="ts-g">📍 '+esc(ps)+"</div>";last=ps;}
     const st=dayState(d.f[0]),sym=(st.r?"✓":"")+(st.o?"○":"")+(st.f?"!":"")||"–",ph=phList(d.f[0]);
-    const lg=FT.log.filter(e=>e.id===d.f[0]&&TS_ACT[e.act]&&!(e.act==="photo"));
+    const lg=FT.log.filter(e=>e.id===d.f[0]&&TS_ACT[e.act]&&!(e.act==="photo"));const hasN=lg.some(e=>e.act==="note");
     const ch=devState(d)==="new"||devState(d)==="mod"?tsChanged(d):[];
     h+='<div class="tsi'+(st.f?" bad":st.r||st.o?" ok":"")+(d.uid===curUid?" curdev":"")+(vis.has(d.uid)?"":" off")+'" data-tsu="'+d.uid+'" tabindex="0" title="Klik = najít řádek v tabulce">'+
-     '<div class="tsl"><span class="st">'+sym+'</span><b class="id">'+esc(d.f[0])+'</b><span class="nm">'+esc(F(d,"Name")||"(bez názvu)")+"</span>"+
-     (ph.length?'<button type="button" class="chipb" data-phv="'+esc(ph[0].k)+'" data-phid="'+esc(d.f[0])+'" title="Zobrazit fotky">📷 '+ph.length+"</button>":"")+
+     '<div class="tsl"><b class="id">'+esc(d.f[0])+'</b><span class="nm">'+esc(F(d,"Name")||"(bez názvu)")+"</span>"+
      '<button type="button" class="linkbtn" data-tsd="'+d.uid+'" title="Otevřít kartu spotřebiče">karta</button></div>'+
+     '<div class="tsic"><span class="fi'+(st.r?" on":"")+'" title="'+(st.r?"Změřeno REVEXem":"REVEX – ne")+'">✓</span><span class="fi'+(st.o?" on":"")+'" title="'+(st.o?"Měřeno jinak":"Měřeno jinak – ne")+'">○</span><span class="fi'+(st.f?" onbad":"")+'" title="'+(st.f?"Závada":"Bez závady")+'">!</span><span class="fi'+(hasN?" has":"")+'" title="'+(hasN?"Má poznámku":"Bez poznámky")+'">✎</span>'+
+     (ph.length?'<button type="button" class="fi fiph has" data-phv="'+esc(ph[0].k)+'" data-phid="'+esc(d.f[0])+'" title="Zobrazit fotky ('+ph.length+')">📷<b>'+ph.length+"</b></button>":'<span class="fi fiph" title="Bez fotek">📷</span>')+"</div>"+
      lg.map(e=>'<div class="tsn'+(e.act==="fault"?" faultt":"")+'">'+TS_ACT[e.act]+" "+esc(e.note||(e.from?"z "+e.from:ACT_L[e.act]||""))+' <small class="stats">'+esc(shortDate(e.date))+"</small></div>").join("")+
      (ch.length?'<div class="tsc">upraveno: '+esc(ch.slice(0,5).join(", "))+(ch.length>5?" …":"")+"</div>":"")+"</div>";}
   if(!list.length)h+='<p class="stats">Nic k zobrazení.</p>';
@@ -3492,8 +3498,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.45";
+const APP_VERSION="1.46";
 const CHANGELOG=[
+ ["1.46","2. 12. 2026",["PC: panel Terén je vlevo a u každého spotřebiče ukazuje ikony ✓ ○ ! ✎ 📷 jako v Terénu (barevné = označeno, 📷 otevře fotky)","Oprava: po zavření bez uložení a „Pokračovat v práci“ se mohl vrátit starší rozpracovaný stav z dřívějška (a v Upraveno v terénu přibyly záznamy). Nově se po otevření souboru stav hned uloží, starší se odloží do Historie."]],
  ["1.45","2. 12. 2026",["Telefon: hlavička na jeden řádek, záložky Terén a Seznam ve spodní liště, ostatní (Přehled, Doplňování, Kontrola, Soubor, Upravit, Zobrazení, statistiky, zálohy) pod ⋯ Více","Telefon – Seznam: jen hledání a tlačítko Filtr (umístění, stav, datum se rozbalí; ● = filtr je zapnutý)","Terén: nahoře jen ⤓ Uložit a hledání ID, Zápisník/Tisk/Vymazat pod 📒 ⋯","PC: hlavička na jeden řádek, nápověda ke klávesám pod ⌨ Klávesy, Převzít ze vzoru / jen poslední–všechna / Limity pod Nástroje ▾","PC: v Doplňování a Kontrole měření je vpravo panel Terén (když je načtený zápisník) – klik na spotřebič najde řádek v tabulce, ✕ panel skryje, ◧ Terén ho vrátí"]],
  ["1.44","2. 12. 2026",["Nápověda: kapitola Postup krok za krokem je nově celá mapa procesu – 11 zastávek od exportu po import, kroky s tlačítky a výsledky, přehled souborů a výjimky"]],
  ["1.43","30. 11. 2026",["Oprava: soubor z terénu s fotkami se v telefonu ukládá jako .zip (dřív Android připsal .zip.csv); i takový starší soubor jde načíst"]],
@@ -3628,7 +3635,7 @@ function clearDraft(){clearTimeout(draftTimer);draftFirst=0;kvDel(DRAFT_KEY);}
 $("btnSnap").onclick=manualSnap;
 async function manualSnap(){if(!S||S.demo){toast("Nejdřív otevřete export z ILLKO Studio.");return;}
   const ok=await saveDraft("manual");toast(ok?(noHistory?"Stav uložen (historie v tomto prohlížeči není dostupná).":"Stav uložen do historie."):"Stav se nepodařilo uložit.");}
-const KIND={auto:"automaticky",manual:"uloženo ručně",export:"při uložení CSV",before:"před obnovením"};
+const KIND={open:"po otevření souboru",auto:"automaticky",manual:"uloženo ručně",export:"při uložení CSV",before:"před obnovením"};
 $("btnHist").onclick=showHistory;
 async function showHistory(){
   let idx=[];try{idx=(await idbGet(HIST_IDX))||[];}catch(e){noHistory=true;}
@@ -3653,6 +3660,10 @@ async function showHistory(){
         catch(err){showError("Stav se nepodařilo obnovit: "+((err&&err.message)||err));}});}
   });
 }
+/* v1.46: po otevření souboru hned uložit rozpracovanou práci, aby „Pokračovat v práci“ nevrátilo starší stav z dřívějška;
+   starý stav s úpravami se předtím odloží do Historie */
+async function draftOnOpen(){try{const old=await kvGet(DRAFT_KEY);if(old&&old.meta&&old.data&&old.meta.changes)await addHistory("before",{gz:old.gz,data:old.data},old.meta);}catch(e){}
+  DRAFT_V=null;await saveDraft("open");}
 async function checkDraft(){const v=await kvGet(DRAFT_KEY);if(!v||!v.meta||!v.data)return;DRAFT_V=v;renderWelcome();}
 /* globální klávesy: Ctrl+S, Ctrl+Z, Ctrl+Y (mimo textová pole a tabulku) */
 document.addEventListener("keydown",e=>{
@@ -3690,7 +3701,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.45";
+var CUR="1.46";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

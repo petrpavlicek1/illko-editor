@@ -169,7 +169,7 @@ body.mobile .toast{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ficons{display:flex;gap:6px;flex:none;margin-left:auto}
 .frow .st{white-space:nowrap}
 .fi{width:48px;height:42px;font-size:20px!important;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
-.fi.on{background:var(--ok);border-color:var(--ok);color:#fff}.fi.onbad{background:var(--bad);border-color:var(--bad);color:#fff}.fi.act{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.fi.on{background:var(--ok);border-color:var(--ok);color:#fff}.fi.onnote{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.fi.onbad{background:var(--bad);border-color:var(--bad);color:#fff}.fi.act{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .finl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 6px 0;padding:8px;border:1px solid var(--accent);border-top:none;border-radius:0 0 8px 8px;background:var(--panel)}
 .finl.col{flex-direction:column;align-items:stretch}.finl label{font-size:13px;color:var(--muted)}
 .vbtn{border-color:var(--ok)!important;color:var(--ok)!important;font-weight:700}.nbtn{border-color:var(--bad)!important;color:var(--bad)!important;font-weight:700}
@@ -586,7 +586,7 @@ aside.tside{position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--pa
 body.has-tside .wrap{margin-left:340px}
 .tsic{display:flex;gap:5px;margin-top:5px}
 .tsic .fi{width:30px;height:26px;font-size:13px!important;cursor:default;opacity:.35}
-.tsic .fi.on,.tsic .fi.onbad,.tsic .fi.has{opacity:1}.tsic .fi.has{border-color:var(--accent);color:var(--accent)}
+.tsic .fi.on,.tsic .fi.onbad,.tsic .fi.has,.tsic .fi.onnote{opacity:1}.tsic .fi.has{border-color:var(--accent);color:var(--accent)}
 .tsic button.fi{cursor:pointer}
 .tsic .fiph b{top:-6px;right:-6px;font-size:10px;min-width:15px;height:15px;line-height:15px}
 .ts-h{display:flex;align-items:center;gap:8px}.ts-h b{font-size:15px}.ts-h .stats{flex:1}
@@ -2155,7 +2155,7 @@ function renderTside(){const el=$("tside"),av=tsideAvail(),show=av&&TSIDE;
     h+='<div class="tsi'+(st.f?" bad":st.r||st.o?" ok":"")+(d.uid===curUid?" curdev":"")+(vis.has(d.uid)?"":" off")+'" data-tsu="'+d.uid+'" tabindex="0" title="Klik = najít řádek v tabulce">'+
      '<div class="tsl"><b class="id">'+esc(d.f[0])+'</b><span class="nm">'+esc(F(d,"Name")||"(bez názvu)")+"</span>"+
      '<button type="button" class="linkbtn" data-tsd="'+d.uid+'" title="Otevřít kartu spotřebiče">karta</button></div>'+
-     '<div class="tsic"><span class="fi'+(st.r?" on":"")+'" title="'+(st.r?"Změřeno REVEXem":"REVEX – ne")+'">✓</span><span class="fi'+(st.o?" on":"")+'" title="'+(st.o?"Měřeno jinak":"Měřeno jinak – ne")+'">○</span><span class="fi'+(st.f?" onbad":"")+'" title="'+(st.f?"Závada":"Bez závady")+'">!</span><span class="fi'+(hasN?" has":"")+'" title="'+(hasN?"Má poznámku":"Bez poznámky")+'">✎</span>'+
+     '<div class="tsic"><span class="fi'+(st.r?" on":"")+'" title="'+(st.r?"Změřeno REVEXem":"REVEX – ne")+'">✓</span><span class="fi'+(st.o?" on":"")+'" title="'+(st.o?"Měřeno jinak":"Měřeno jinak – ne")+'">○</span><span class="fi'+(st.f?" onbad":"")+'" title="'+(st.f?"Závada":"Bez závady")+'">!</span><span class="fi'+(hasN?" onnote":"")+'" title="'+(hasN?"Má poznámku":"Bez poznámky")+'">✎</span>'+
      (ph.length?'<button type="button" class="fi fiph has" data-phv="'+esc(ph[0].k)+'" data-phid="'+esc(d.f[0])+'" title="Zobrazit fotky ('+ph.length+')">📷<b>'+ph.length+"</b></button>":'<span class="fi fiph" title="Bez fotek">📷</span>')+"</div>"+
      lg.map(e=>'<div class="tsn'+(e.act==="fault"?" faultt":"")+'">'+TS_ACT[e.act]+" "+esc(e.note||(e.from?"z "+e.from:ACT_L[e.act]||""))+' <small class="stats">'+esc(shortDate(e.date))+"</small></div>").join("")+
      (ch.length?'<div class="tsc">upraveno: '+esc(ch.slice(0,5).join(", "))+(ch.length>5?" …":"")+"</div>":"")+"</div>";}
@@ -2215,7 +2215,7 @@ function iconsHtml(d){const st=dayState(d.f[0]);const op=FT.open&&FT.open.uid===
   return '<span class="ficons'+(od?" hasold":"")+'"'+(od?' data-od="'+od+'" title="Označeno '+esc(shortDate(old[old.length-1].date))+'"':"")+'><button type="button" class="fi'+(st.r?" on":"")+'" data-fi="r" data-uid="'+d.uid+'" title="✓ Změřeno REVEXem" aria-label="Změřeno REVEXem" aria-pressed="'+st.r+'">✓</button>'+
    '<button type="button" class="fi'+(st.o?" on":"")+'" data-fi="o" data-uid="'+d.uid+'" title="○ Měřeno jinak" aria-label="Měřeno jinak" aria-pressed="'+!!st.o+'">○</button>'+
    '<button type="button" class="fi'+(st.f?" onbad":"")+(op==="f"?" act":"")+'" data-fi="f" data-uid="'+d.uid+'" title="! Závada" aria-label="Závada">!</button>'+
-   '<button type="button" class="fi'+(op==="note"?" act":"")+'" data-fi="note" data-uid="'+d.uid+'" title="✎ Poznámka" aria-label="Poznámka">✎</button>'+
+   (()=>{const nt=FT.log.filter(e=>e.id===d.f[0]&&e.act==="note");return '<button type="button" class="fi'+(nt.length?" onnote":"")+(op==="note"?" act":"")+'" data-fi="note" data-uid="'+d.uid+'" title="'+(nt.length?"✎ Poznámka: "+esc(nt[nt.length-1].note||""):"✎ Poznámka")+'" aria-label="Poznámka" aria-pressed="'+(nt.length>0)+'">✎</button>';})()+
    '<button type="button" class="fi fiph'+(phList(d.f[0]).length?" has":"")+'" data-fi="ph" data-uid="'+d.uid+'" title="📷 Fotky štítku" aria-label="Fotky štítku">📷'+(phList(d.f[0]).length?'<b>'+phList(d.f[0]).length+"</b>":"")+"</button></span>";}
 function inlineHtml(d){if(!FT.open||FT.open.uid!==d.uid)return "";const k=FT.open.kind;const st=dayState(d.f[0]);
   if(k==="f")return '<div class="finl col"><label for="fNote">! Závada na spotřebiči</label><textarea id="fNote" class="inp" rows="2">'+esc(st.f?st.f.note:"")+'</textarea>'+
@@ -3498,8 +3498,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.46";
+const APP_VERSION="1.47";
 const CHANGELOG=[
+ ["1.47","2. 12. 2026",["Terén: ikona ✎ se vybarví, když má spotřebič poznámku (po najetí myší ukáže její text); stejně i v panelu Terén na PC"]],
  ["1.46","2. 12. 2026",["PC: panel Terén je vlevo a u každého spotřebiče ukazuje ikony ✓ ○ ! ✎ 📷 jako v Terénu (barevné = označeno, 📷 otevře fotky)","Oprava: po zavření bez uložení a „Pokračovat v práci“ se mohl vrátit starší rozpracovaný stav z dřívějška (a v Upraveno v terénu přibyly záznamy). Nově se po otevření souboru stav hned uloží, starší se odloží do Historie."]],
  ["1.45","2. 12. 2026",["Telefon: hlavička na jeden řádek, záložky Terén a Seznam ve spodní liště, ostatní (Přehled, Doplňování, Kontrola, Soubor, Upravit, Zobrazení, statistiky, zálohy) pod ⋯ Více","Telefon – Seznam: jen hledání a tlačítko Filtr (umístění, stav, datum se rozbalí; ● = filtr je zapnutý)","Terén: nahoře jen ⤓ Uložit a hledání ID, Zápisník/Tisk/Vymazat pod 📒 ⋯","PC: hlavička na jeden řádek, nápověda ke klávesám pod ⌨ Klávesy, Převzít ze vzoru / jen poslední–všechna / Limity pod Nástroje ▾","PC: v Doplňování a Kontrole měření je vpravo panel Terén (když je načtený zápisník) – klik na spotřebič najde řádek v tabulce, ✕ panel skryje, ◧ Terén ho vrátí"]],
  ["1.44","2. 12. 2026",["Nápověda: kapitola Postup krok za krokem je nově celá mapa procesu – 11 zastávek od exportu po import, kroky s tlačítky a výsledky, přehled souborů a výjimky"]],
@@ -3701,7 +3702,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.46";
+var CUR="1.47";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';

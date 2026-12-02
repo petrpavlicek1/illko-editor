@@ -561,6 +561,70 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
 @media (min-width:1100px){body.has-detail .wrap{margin-right:min(560px,100%)}}
 @media (max-width:700px){.grid{grid-template-columns:minmax(0,1fr)} .tablebox{max-height:none} td.loc{max-width:160px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* v1.45 kompaktní rozhraní */
+.brand{flex:1 1 auto}
+.brand h1{white-space:nowrap}
+#hdrNav{flex:none}
+.filters #fLoc,.filters #fState{max-width:240px}
+body.mobile .filters #fLoc,body.mobile .filters #fState{max-width:none}
+body.mobile .mnav .mtab{flex:1 1 0;padding:6px 2px!important}
+#msSlot #btnHelp::after{content:"Nápověda";font-weight:500}
+#msSlot #btnHelp{justify-content:flex-start;gap:10px}
+.brand .file{font-size:12px}
+.hstats{gap:4px 12px;font-size:12px}
+#hdrTools{flex:none}
+.tablebox{max-height:calc(100vh - 190px)}
+#fltBtn{display:none}
+.ddw{position:relative}
+.ddw>summary{list-style:none;cursor:pointer}.ddw>summary::-webkit-details-marker{display:none}
+.ddpop{position:absolute;left:0;top:calc(100% + 4px);z-index:34;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px;display:flex;flex-direction:column;gap:8px;min-width:280px;max-width:min(560px,90vw)}
+#kbdH .ddpop{display:block;line-height:2;font-size:13px;width:420px}
+.gbar .ddpop .grp{border:none;padding:0;background:none}
+.fmore .ddpop{left:auto;right:0;min-width:220px;gap:2px;padding:6px}
+.fmore .mi[disabled]{opacity:.45}
+aside.tside{position:fixed;top:0;right:0;bottom:0;width:340px;background:var(--panel);border-left:1px solid var(--line);z-index:19;display:flex;flex-direction:column;padding:10px 10px 0;gap:8px}
+body.has-tside .wrap{margin-right:340px}
+@media (min-width:1100px){body.has-tside.has-detail .wrap{margin-right:min(560px,100%)}}
+.ts-h{display:flex;align-items:center;gap:8px}.ts-h b{font-size:15px}.ts-h .stats{flex:1}
+.tside .fchips{display:flex;flex-wrap:wrap;gap:4px}
+.ts-list{overflow:auto;flex:1;display:flex;flex-direction:column;gap:4px;padding-bottom:12px}
+.ts-g{font-size:12px;font-weight:600;color:var(--muted);padding:8px 2px 2px;position:sticky;top:0;background:var(--panel)}
+.tsi{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;font-size:13px}
+.tsi:hover{background:var(--row-hover)}.tsi.ok{border-left-color:var(--ok)}.tsi.bad{border-left-color:var(--bad)}
+.tsi.curdev{outline:2px solid var(--accent);background:var(--row-hover)}
+.tsi.off{opacity:.6}
+.tsl{display:flex;align-items:center;gap:6px}.tsl .st{font-weight:700;min-width:14px}.tsl .id{font-family:var(--f-mono)}.tsl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsn{margin-top:3px}.tsc{margin-top:3px;color:var(--warn);font-size:12px}
+.mnav,.msheet-bg{display:none}
+body.mobile .tabs{display:none}
+body.mobile .ver{display:none}
+body.mobile .brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile .brandrow{min-width:0}body.mobile .brandrow h1{min-width:0}
+body.mobile .logo{width:26px;height:26px}
+body.mobile .wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.mobile .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.mtab{flex:1;display:flex!important;flex-direction:column;align-items:center;gap:1px;border:none!important;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:6px 2px!important;border-radius:8px;cursor:pointer;margin:0!important}
+.mtab .mic{font-size:20px;line-height:1.1}
+.mtab[aria-selected="true"],.mtab.on{color:var(--accent);background:var(--row-hover)}
+.mtab[disabled]{opacity:.35}
+body.mobile .msheet-bg:not([hidden]){display:flex;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);align-items:flex-end}
+.msheet{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.ms-h{display:flex;justify-content:space-between;align-items:center}.ms-h b{font-size:17px}
+.ms-tabs{display:flex;flex-direction:column;gap:4px}
+.ms-tabs .tab{border:1px solid var(--line)!important;border-radius:8px;background:var(--panel);text-align:left;padding:11px 12px;margin:0;color:var(--fg)}
+.ms-tabs .tab[aria-selected="true"]{border-color:var(--accent)!important;font-weight:700}
+#msSlot{display:flex;flex-direction:column;gap:10px}
+#msSlot .tools,#msSlot .actions{width:100%;flex-wrap:wrap!important;overflow:visible!important}
+#msSlot .actions{flex-direction:column;align-items:stretch}
+#msSlot .actions .btn{width:100%;justify-content:space-between}
+#msSlot .menu{position:static}
+#msSlot .mpop{position:static;box-shadow:none;margin-top:4px;min-width:0}
+body.mobile #fltBtn{display:inline-flex;flex:none;min-height:42px}
+body.mobile #q{flex:1 1 0!important}
+body.mobile .filters:not(.fopen) #fLoc,body.mobile .filters:not(.fopen) #fState,body.mobile .filters:not(.fopen) #fFrom{display:none}
+body.mobile .filters #shown{flex:1 1 100%}
+body.mobile .fvt{padding:7px 6px;font-size:14px}
+body.mobile .ftop .ftc{text-align:center}
 </style>
 
 <div class="wrap">
@@ -568,8 +632,13 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
     <div class="brand">
       <div class="brandrow"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b6b5c"/><path d="M18.5 4.5 8.5 18h6.2l-1.6 9.5L23.5 13h-6.4z" fill="#fff"/></svg></span><h1>Editor exportu ILLKO Studio <button class="ver" id="btnVer" type="button" title="Vývoj programu – přehled verzí"></button></h1></div>
       <span class="file" id="fileName">—</span>
+      <div class="stats hstats" id="stats"></div>
     </div>
-    <nav class="actions" aria-label="Hlavní nabídka">
+    <div class="tools" id="hdrTools">
+      <button class="pill bk" id="bkState" type="button" hidden></button><span class="pill" id="saveState" aria-live="polite" hidden></span>
+      <span class="seg"><button class="btn small" id="btnUndo" type="button" disabled title="Zpět (Ctrl+Z)">↶ Zpět</button><button class="btn small" id="btnRedo" type="button" disabled title="Vpřed (Ctrl+Y)">Vpřed ↷</button></span>
+    </div>
+    <nav class="actions" id="hdrNav" aria-label="Hlavní nabídka">
       <div class="menu"><button class="btn mbtn" type="button" aria-haspopup="true" aria-expanded="false">Soubor ▾</button><div class="mpop" hidden>
         <button class="mi" id="btnOpen" type="button">Otevřít export CSV…<kbd>Ctrl+O</kbd></button>
         <button class="mi" id="btnPatch" type="button" title="CSV s doplněnými údaji – od Clauda nebo z terénu">Načíst doplnění…</button>
@@ -598,13 +667,6 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
     </nav>
   </header>
 
-  <div class="bar2">
-    <div class="stats" id="stats"></div>
-    <div class="tools">
-      <button class="pill bk" id="bkState" type="button" hidden></button><span class="pill" id="saveState" aria-live="polite" hidden></span>
-      <span class="seg"><button class="btn small" id="btnUndo" type="button" disabled>↶ Zpět</button><button class="btn small" id="btnRedo" type="button" disabled>Vpřed ↷</button></span>
-    </div>
-  </div>
   <div class="demo-note" id="demoBar" hidden>Prohlížíte <strong>ukázková data</strong>. <button class="linkbtn" type="button" id="demoOpen">Otevřít vlastní export</button> · <button class="linkbtn" type="button" id="demoBack">zpět na úvod</button></div>
   <section id="welcome" hidden></section>
 
@@ -618,6 +680,7 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
 
   <div class="filters">
     <input type="search" id="q" placeholder="Hledat ID, název, výr. č., inv. č., umístění, poznámku…" aria-label="Hledat">
+    <button class="btn" id="fltBtn" type="button" aria-expanded="false">Filtr ▾</button>
     <select id="fLoc" aria-label="Umístění"></select>
     <select id="fState" aria-label="Stav">
       <option value="all">Všechny spotřebiče</option>
@@ -652,14 +715,17 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
   </div>
 
   <div class="gbar" id="gbar" hidden>
-    <span class="hint">Výběr myší, Shift+šipky, <kbd>Ctrl</kbd>+klik na přeskáčku · <kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd> i z Excelu · <kbd>Ctrl+D</kbd> vyplnit dolů · <kbd>Ctrl+Enter</kbd> zapsat do všech vybraných · <kbd>Del</kbd> vymazat · <kbd>Ctrl+Z</kbd> zpět · klik na ID otevře detail</span>
+    <details class="ddw" id="kbdH"><summary class="btn small" title="Klávesové zkratky v tabulce">⌨ Klávesy</summary><div class="ddpop hint">Výběr myší, Shift+šipky, <kbd>Ctrl</kbd>+klik na přeskáčku · <kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd> i z Excelu · <kbd>Ctrl+D</kbd> vyplnit dolů · <kbd>Ctrl+Enter</kbd> zapsat do všech vybraných · <kbd>Del</kbd> vymazat · <kbd>Ctrl+Z</kbd> zpět · klik na ID otevře detail</div></details>
+    <details class="ddw" id="gTools"><summary class="btn small">Nástroje ▾</summary><div class="ddpop">
     <span class="grp" id="tplGrp"><label for="tplId">Převzít ze vzoru</label><input id="tplId" list="dl-ids" placeholder="ID vzoru" size="9" autocomplete="off"><select id="tplSet" aria-label="Které údaje"><option value="name">název, zařazení, interval</option><option value="loc">umístění</option><option value="cust">vlastní údaje</option><option value="all">vše kromě ID a čísel</option></select><button class="btn small" id="tplApply" type="button">Použít na vybrané řádky</button></span>
-    <button class="btn small" id="gUndo" type="button">Zpět</button>
     <span class="grp mallg" id="mAllGrp" title="Kolik měření každého spotřebiče ukázat"><span>Měření</span><span class="segw" role="radiogroup" aria-label="Která měření zobrazit"><label class="rad" id="mAll0"><input type="radio" name="mall" value="0"> jen poslední</label><label class="rad" id="mAll1"><input type="radio" name="mall" value="1"> všechna</label></span></span>
-    <details class="colpick" id="colPick" hidden><summary class="btn small">Zobrazené sloupce ▾</summary><div class="cp-pop" id="cpPop"></div></details>
     <button class="btn small" id="btnLim" type="button" hidden>Limity…</button>
-    <span class="grp" id="resGrp" hidden><span>Hodnocení vybraných</span><button class="btn small" type="button" data-res="Passed">Vyhověl</button><button class="btn small" type="button" data-res="Failed">Nevyhověl</button><button class="btn small" type="button" data-res="N/A">N/A</button></span>
     <button class="btn small" id="btnGen" type="button" hidden title="Jen pro interní testování – vygenerovaná měření se označí">Testovací hodnoty…</button>
+    </div></details>
+    <details class="colpick" id="colPick" hidden><summary class="btn small">Zobrazené sloupce ▾</summary><div class="cp-pop" id="cpPop"></div></details>
+    <span class="grp" id="resGrp" hidden><span>Hodnocení vybraných</span><button class="btn small" type="button" data-res="Passed">Vyhověl</button><button class="btn small" type="button" data-res="Failed">Nevyhověl</button><button class="btn small" type="button" data-res="N/A">N/A</button></span>
+    <button class="btn small" id="tsBtn" type="button" hidden title="Ukázat vpravo panel s tím, co se dělalo v terénu">◧ Terén</button>
+    <button class="btn small" id="gUndo" type="button" hidden>Zpět</button>
   </div>
 
   <div id="sumView" hidden></div>
@@ -679,6 +745,19 @@ tbody tr.open td{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--acc
 </div>
 
 <aside class="detail" id="detail" hidden aria-label="Detail spotřebiče"></aside>
+<aside class="tside" id="tside" hidden aria-label="Terén – co se dělalo na místě"></aside>
+<nav class="mnav" id="mnav" aria-label="Záložky">
+  <button class="tab mtab" role="tab" data-mode="field" type="button"><span class="mic">⌖</span><span>Terén</span></button>
+  <button class="tab mtab" role="tab" data-mode="list" type="button"><span class="mic">☰</span><span>Seznam</span></button>
+  <button class="mtab" id="mnUndo" type="button" disabled><span class="mic">↶</span><span>Zpět</span></button>
+  <button class="mtab" id="mnMore" type="button" aria-haspopup="dialog"><span class="mic">⋯</span><span id="mnMoreL">Více</span></button>
+</nav>
+<div class="msheet-bg" id="msheet" hidden><div class="msheet" role="dialog" aria-modal="true" aria-label="Nabídka">
+  <div class="ms-h"><b>Nabídka</b><button class="btn small" id="msClose" type="button" aria-label="Zavřít">✕</button></div>
+  <div id="msStats"></div>
+  <div class="ms-tabs"><button class="tab" role="tab" data-mode="sum" type="button">◫ Přehled</button><button class="tab" role="tab" data-mode="fill" type="button">✎ Doplňování údajů</button><button class="tab" role="tab" data-mode="meas" type="button">Ω Kontrola měření</button></div>
+  <div id="msSlot"></div>
+</div></div>
 <div id="modalRoot"></div>
 <div id="dls"></div>
 
@@ -779,7 +858,7 @@ function finishLoad(st,isDemo){
   const enc=st.enc,header=st.header,fileName=st.fileName;
   S=st;openUid=null;curUid=null;sel.clear();
   buildLists();buildLocFilter();buildBulkFields();
-  $("fileName").textContent=isDemo?"ukázková data":fileName+" · "+(enc==="cp1250"?"Windows-1250":"UTF-8")+" · "+header.length+" sloupců";
+  $("fileName").textContent=isDemo?"ukázková data":fileName;$("fileName").title=isDemo?"":fileName+" · "+(enc==="cp1250"?"Windows-1250":"UTF-8")+" · "+header.length+" sloupců";
   if(typeof renderWelcome==="function")renderWelcome();
   closeDetail();undoStack.length=0;redoStack.length=0;updUndoBtns();if(typeof setMode==="function"&&mode!=="list"){renderTable();}else renderTable();
 }
@@ -994,8 +1073,9 @@ function renderStats(){
   if(S&&!S.demo&&S.ver!==S.savedVer)scheduleDraft();else if(typeof setSaveState==="function")setSaveState();
   const live=liveDevs(); let meas=0;for(const d of live)meas+=liveMeas(d).length;
   let mod=0,nw=0,dl=0;for(const d of S.devs){const s=devState(d);if(s==="mod")mod++;else if(s==="new")nw++;else if(s==="del")dl++;}
-  $("stats").innerHTML='<span><b>'+fmt(live.length)+'</b> spotřebičů</span><span><b>'+fmt(meas)+'</b> měření</span>'+
-    '<span class="chg"><b>'+fmt(mod)+'</b> upraveno · <b>'+fmt(nw)+'</b> nových · <b>'+fmt(dl)+'</b> smazaných</span>';
+  const chg=[mod&&'<b>'+fmt(mod)+'</b> upraveno',nw&&'<b>'+fmt(nw)+'</b> nových',dl&&'<b>'+fmt(dl)+'</b> smazaných'].filter(Boolean).join(" · ");
+  $("stats").innerHTML='<span><b>'+fmt(live.length)+'</b> spotřebičů · <b>'+fmt(meas)+'</b> měření</span>'+(chg?'<span class="chg">'+chg+'</span>':"");
+  updFltBtn();tsideSched();
   $("shown").textContent="zobrazeno "+(ALLM&&mode!=="list"&&G.rows?fmt(G.rows.filter(x=>x.__m).length)+" měření u "+fmt(lastList.length)+" spotřebičů":fmt(lastList.length));
   $("bulk").hidden=sel.size===0||mode!=="list"||isMobile(); $("bulkCnt").textContent="Vybráno: "+fmt(sel.size);
 }
@@ -1360,7 +1440,7 @@ function redo(){if(G.edit)endEdit(true);const e=redoStack.pop();if(!e){toast("Ne
 function afterUndo(msg){S.dirty=true;S.ver=(S.ver||0)+1;
   if(openUid){const d=S.byUid.get(openUid);if(!d||(d.del&&d.o===null))closeDetail();}
   buildLocFilter();renderTable();if(openUid)renderDetail(true);updUndoBtns();toast(msg);}
-function updUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(!u)return;u.disabled=!undoStack.length;r.disabled=!redoStack.length;
+function updUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(!u)return;u.disabled=!undoStack.length;r.disabled=!redoStack.length;$("mnUndo").disabled=!undoStack.length;
   u.title=undoStack.length?"Zpět: "+undoStack[undoStack.length-1].label+" (Ctrl+Z)":"Není co vrátit";
   r.title=redoStack.length?"Vpřed: "+redoStack[redoStack.length-1].label+" (Ctrl+Y)":"Není co zopakovat";}
 const SHORT={Name:"Název",SerialNumber:"Výr. č.",Inventory:"Inv. č.",Category:"Kategorie",EquipType:"Druh",Connection:"Připojení",MeasClass:"Tř.",MeasGroup:"Sk.",CableLen:"Přívod [m]",Interval:"Int. [měs.]",LastRev:"Poslední rev.",NextRev:"Příští rev.",AutoRev:"Auto",Tree1:"Umístění 1",Tree2:"Umístění 2",Tree3:"Umístění 3",Tree4:"Umístění 4",SortingKey:"Stav",Note:"Poznámka",
@@ -1463,7 +1543,7 @@ function paintSel(){
   for(const td of G.painted)td.classList.remove("sel","cur");G.painted=[];
   if(!G.rows.length){prevSel=null;return;}
   const cells=selCells();for(const [r,c] of cells){const td=G.cells[r]&&G.cells[r][c];if(td){td.classList.add("sel");G.painted.push(td);}}
-  const cur=G.cells[G.fr]&&G.cells[G.fr][G.fc];if(cur){cur.classList.add("cur");G.painted.push(cur);}prevSel=selRect();if(G.rows[G.fr])curUid=G.rows[G.fr].uid;
+  const cur=G.cells[G.fr]&&G.cells[G.fr][G.fc];if(cur){cur.classList.add("cur");G.painted.push(cur);}prevSel=selRect();if(G.rows[G.fr])curUid=G.rows[G.fr].uid;tsideMark();
   const tr=cur?cur.parentNode:null;if(G.curTr&&G.curTr!==tr)G.curTr.classList.remove("currow");if(tr)tr.classList.add("currow");G.curTr=tr;
   const s=selRect(),n=cells.length;
   $("shown").textContent="zobrazeno "+(ALLM?fmt(G.rows.filter(x=>x.__m).length)+" měření u "+fmt(lastList.length)+" spotřebičů":fmt(G.rows.length))+(n>1?(G.extra.length?" · vybráno "+fmt(n)+" buněk v "+(G.extra.length+1)+" oblastech ("+selRows().length+" řádků)":" · vybráno "+(s.r1-s.r0+1)+" řádků × "+(s.c1-s.c0+1)+" sloupců"):"");
@@ -1590,7 +1670,7 @@ $("tplApply").onclick=()=>{
 };
 
 /* režimy */
-function setMode(m){mode=m;if(G.edit)endEdit(false);
+function setMode(m){mode=m;if(G.edit)endEdit(false);mnavSync();
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.mode===m?"true":"false"));
   const isSum=m==="sum"||m==="field";$("sumView").hidden=m!=="sum";$("fieldView").hidden=m!=="field";$("tablebox").hidden=isSum;document.querySelector(".filters").hidden=isSum;
   if(isSum){$("gbar").hidden=true;$("bulk").hidden=true;$("fbar").hidden=true;renderTable();return;}
@@ -2025,7 +2105,70 @@ $("mlist").addEventListener("click",e=>{
   const rs=e.target.closest("[data-restore]");if(rs){const d=S.byUid.get(+rs.dataset.restore);setDel(d,false,"obnovení "+d.f[0]);renderTable();return;}
   const c=e.target.closest(".mcard");if(c){curUid=+c.dataset.uid;openDetail(curUid);}});
 $("mlist").addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".mcard");if(c)openDetail(+c.dataset.uid);}});
-function applyView(){document.body.classList.toggle("mobile",isMobile());
+/* ---------- v1.45: hlavička, mobilní lišta, filtr, panel Terén ---------- */
+function placeHdr(){const mob=isMobile(),slot=$("msSlot"),hdr=document.querySelector("header.top"),st=$("stats"),tl=$("hdrTools"),nv=$("hdrNav");
+  if(mob){if(st.parentNode!==$("msStats"))$("msStats").appendChild(st);if(tl.parentNode!==slot){slot.appendChild(tl);slot.appendChild(nv);}}
+  else{if(st.parentNode!==document.querySelector(".brand"))document.querySelector(".brand").appendChild(st);if(tl.parentNode!==hdr){hdr.appendChild(tl);hdr.appendChild(nv);}closeSheet();}
+  mnavSync();}
+const MODE_L={sum:"Přehled",fill:"Doplňování",meas:"Kontrola"};
+function mnavSync(){const b=$("mnMore");if(!b)return;const o=!!MODE_L[mode];b.classList.toggle("on",o);$("mnMoreL").textContent=o?MODE_L[mode]:"Více";}
+function openSheet(){closeMenus();$("msheet").hidden=false;document.body.classList.add("sheet-open");}
+function closeSheet(){const m=$("msheet");if(m&&!m.hidden){m.hidden=true;document.body.classList.remove("sheet-open");closeMenus();}}
+$("mnMore").onclick=openSheet;$("msClose").onclick=closeSheet;$("mnUndo").onclick=()=>undo();
+$("msheet").addEventListener("click",e=>{if(e.target.id==="msheet"){closeSheet();return;}
+  if(e.target.closest(".tab")||e.target.closest(".mi:not(.msub-btn)")||e.target.closest("#btnSave,#btnHelp,#bkState"))setTimeout(closeSheet,0);});
+function fltActive(){const l=$("fLoc");return !!((l.options.length&&l.value!=="__all__")||$("fState").value!=="all"||$("fFrom").value);}
+function updFltBtn(){const b=$("fltBtn");if(!b)return;const on=document.querySelector(".filters").classList.contains("fopen");b.textContent=(fltActive()?"Filtr ●":"Filtr")+(on?" ▴":" ▾");b.classList.toggle("primary",fltActive());b.setAttribute("aria-expanded",on?"true":"false");}
+$("fltBtn").onclick=()=>{document.querySelector(".filters").classList.toggle("fopen");updFltBtn();};
+["fLoc","fState","fFrom"].forEach(k=>$(k).addEventListener("change",updFltBtn));
+document.addEventListener("click",e=>{for(const id of ["gTools","kbdH"]){const d=$(id);if(d&&d.open&&e.target.isConnected&&!d.contains(e.target))d.open=false;}
+  document.querySelectorAll("details.fmore[open]").forEach(d=>{if(e.target.isConnected&&!d.contains(e.target))d.open=false;});});
+document.addEventListener("click",e=>{if(e.target.closest("details.fmore .mi"))e.target.closest("details").open=false;},true);
+/* panel Terén vedle Doplňování a Kontroly (PC) */
+let TSIDE=true;try{TSIDE=localStorage.getItem("illko-tside")!=="0";}catch(e){}
+let TSF="all",tsT=0;
+function tsideAvail(){return !!(S&&!S.demo&&!isMobile()&&(mode==="fill"||mode==="meas")&&FT.log.length);}
+function tsideSched(){cancelAnimationFrame(tsT);tsT=requestAnimationFrame(renderTside);}
+const TS_ACT={note:"✎",fault:"!",move:"↪",new:"＋",photo:"📷"};
+function tsChanged(d){if(!d.o)return ["nový spotřebič"];const r=[];for(let i=0;i<d.f.length;i++)if(d.f[i]!==d.o[i]){const k=S.header[i];r.push(SHORT[k]||LABEL[k]||k);}
+  for(const m of d.meas){if(m.blank)continue;const ms=measState(m);if(ms==="new")r.push("nové měření");else if(ms==="mod")r.push("měření "+shortDate(MF(m,"Date")));else if(ms==="del")r.push("smazané měření");}
+  return [...new Set(r)];}
+function renderTside(){const el=$("tside"),av=tsideAvail(),show=av&&TSIDE;
+  $("tsBtn").hidden=!av||TSIDE;el.hidden=!show;document.body.classList.toggle("has-tside",show);if(!show){el.innerHTML="";return;}
+  let list=editedDevs();const cnt={};for(const k of ED_F)cnt[k[0]]=0;
+  const fl=new Map(list.map(d=>[d,edFlags(d)]));for(const d of list){cnt.all++;const f=fl.get(d);for(const [k] of ED_F)if(k!=="all"&&f[k])cnt[k]++;}
+  if(TSF!=="all"&&!cnt[TSF])TSF="all";if(TSF!=="all")list=list.filter(d=>fl.get(d)[TSF]);
+  list.sort((a,b)=>coll.compare(pathStr(devPath(a)),pathStr(devPath(b)))||coll.compare(a.f[0],b.f[0]));
+  const vis=new Set((G.rows||[]).map(x=>x.uid));
+  let h='<div class="ts-h"><b>⌖ Terén</b><span class="stats">'+cnt.all+' spotřebičů · zápisník '+FT.log.length+'</span><button class="btn small" type="button" data-ts="close" title="Skrýt panel (znovu: tlačítko ◧ Terén)" aria-label="Skrýt panel">✕</button></div>'+
+   '<div class="fchips">'+ED_F.filter(([k])=>k==="all"||cnt[k]).map(([k,l])=>'<button type="button" class="chipb'+(TSF===k?" on":"")+'" data-tsf="'+k+'">'+l+" <small>"+cnt[k]+"</small></button>").join("")+'</div><div class="ts-list" id="tsList">';
+  let last=null;
+  for(const d of list){const ps=pathStr(devPath(d))||"(bez umístění)";if(ps!==last){h+='<div class="ts-g">📍 '+esc(ps)+"</div>";last=ps;}
+    const st=dayState(d.f[0]),sym=(st.r?"✓":"")+(st.o?"○":"")+(st.f?"!":"")||"–",ph=phList(d.f[0]);
+    const lg=FT.log.filter(e=>e.id===d.f[0]&&TS_ACT[e.act]&&!(e.act==="photo"));
+    const ch=devState(d)==="new"||devState(d)==="mod"?tsChanged(d):[];
+    h+='<div class="tsi'+(st.f?" bad":st.r||st.o?" ok":"")+(d.uid===curUid?" curdev":"")+(vis.has(d.uid)?"":" off")+'" data-tsu="'+d.uid+'" tabindex="0" title="Klik = najít řádek v tabulce">'+
+     '<div class="tsl"><span class="st">'+sym+'</span><b class="id">'+esc(d.f[0])+'</b><span class="nm">'+esc(F(d,"Name")||"(bez názvu)")+"</span>"+
+     (ph.length?'<button type="button" class="chipb" data-phv="'+esc(ph[0].k)+'" data-phid="'+esc(d.f[0])+'" title="Zobrazit fotky">📷 '+ph.length+"</button>":"")+
+     '<button type="button" class="linkbtn" data-tsd="'+d.uid+'" title="Otevřít kartu spotřebiče">karta</button></div>'+
+     lg.map(e=>'<div class="tsn'+(e.act==="fault"?" faultt":"")+'">'+TS_ACT[e.act]+" "+esc(e.note||(e.from?"z "+e.from:ACT_L[e.act]||""))+' <small class="stats">'+esc(shortDate(e.date))+"</small></div>").join("")+
+     (ch.length?'<div class="tsc">upraveno: '+esc(ch.slice(0,5).join(", "))+(ch.length>5?" …":"")+"</div>":"")+"</div>";}
+  if(!list.length)h+='<p class="stats">Nic k zobrazení.</p>';
+  const y=$("tsList")?$("tsList").scrollTop:0;el.innerHTML=h+"</div>";$("tsList").scrollTop=y;}
+function tsideMark(){const l=$("tsList");if(!l)return;l.querySelectorAll(".tsi.curdev").forEach(x=>x.classList.remove("curdev"));if(curUid===null)return;
+  const it=l.querySelector('.tsi[data-tsu="'+curUid+'"]');if(it){it.classList.add("curdev");const r=it.getBoundingClientRect(),b=l.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)it.scrollIntoView({block:"nearest"});}}
+function tsGo(uid){let r=G.rows.findIndex(x=>x.uid===uid);
+  if(r<0){$("q").value="";$("fLoc").value="__all__";$("fState").value="all";$("fFrom").value="";if(colFilters.size)colFilters.clear();renderTable();r=G.rows.findIndex(x=>x.uid===uid);if(r>=0)toast("Filtry zrušeny, aby byl spotřebič vidět.");}
+  if(r<0)return;curUid=uid;const c=Math.min(G.fc||0,G.cols.length-1);G.extra=[];G.ar=G.fr=r;G.ac=G.fc=Math.max(0,c);paintSel();const td=G.cells[r][0];const box=$("tablebox");if(td)box.scrollTop=Math.max(0,td.offsetTop-box.clientHeight/2);scrollToCell(r,G.fc);tb.focus({preventScroll:true});}
+$("tside").addEventListener("click",e=>{if(e.target.closest("[data-phv]"))return;
+  if(e.target.closest('[data-ts="close"]')){TSIDE=false;try{localStorage.setItem("illko-tside","0");}catch(x){}renderTside();return;}
+  const f=e.target.closest("[data-tsf]");if(f){TSF=f.dataset.tsf;renderTside();return;}
+  const dd=e.target.closest("[data-tsd]");if(dd){tsGo(+dd.dataset.tsd);openDetail(+dd.dataset.tsd);return;}
+  const it=e.target.closest("[data-tsu]");if(it)tsGo(+it.dataset.tsu);});
+$("tside").addEventListener("click",e=>{const v=e.target.closest("[data-phv]");if(v){e.stopImmediatePropagation();phView(v.dataset.phid,v.dataset.phv);}},true);
+$("tside").addEventListener("keydown",e=>{if(e.key==="Enter"){const it=e.target.closest("[data-tsu]");if(it)tsGo(+it.dataset.tsu);}});
+$("tsBtn").onclick=()=>{TSIDE=true;try{localStorage.setItem("illko-tside","1");}catch(x){}renderTside();};
+function applyView(){document.body.classList.toggle("mobile",isMobile());placeHdr();
   if(typeof refreshSubs==="function")refreshSubs();
   cardLimit=150;if(S){if(mode!=="sum")setMode(mode);else renderTable();}}
 function setViewMode(v){VIEW=v;try{localStorage.setItem("illko-view",VIEW);}catch(e){}applyView();
@@ -2134,7 +2277,8 @@ function renderField(){
     (FT.path.length?'<label class="chk" style="padding-top:0"><input type="checkbox" id="fLocSub"> jako podúroveň „'+esc(pathStr(FT.path))+'“</label>':"")+
     '<div class="fbtns"><button class="btn primary big" type="button" data-fa="locok">Vytvořit</button><button class="btn big" type="button" data-fa="loccancel">Zrušit</button></div>'+
     '<p class="stats" style="margin:0">Pracoviště se v databázi objeví, jakmile do něj založíte nebo přesunete spotřebič.</p></div>':"";
-  fv.innerHTML='<div class="fsec ftop"><div class="ftrow"><button class="btn small ftlog" type="button" data-fa="log" title="Zobrazit zápisník">📒 Zápisník <b>'+lgAll+"</b></button><span class=\"stats ftc\">"+(FT.path.length?' · hotovo <b>'+hd+"/"+here.length+"</b>":"")+'</span><button class="btn small" type="button" data-fa="print"'+(lgAll?"":" disabled")+' title="Tisk zápisníku">🖨 Tisk</button><button class="btn small primary'+(fieldDirty()?" attn":"")+'" type="button" data-fa="export"'+(lgAll?"":" disabled")+' title="Uložit soubor pro počítač">⤓ Uložit'+(fieldDirty()?" •":"")+'</button><button class="btn small" type="button" data-fa="clearlog"'+(lgAll?"":" disabled")+' title="Vymazat zápisník">Vymazat</button></div>'+
+  fv.innerHTML='<div class="fsec ftop"><div class="ftrow"><button class="btn small primary'+(fieldDirty()?" attn":"")+'" type="button" data-fa="export"'+(lgAll?"":" disabled")+' title="Uložit soubor pro počítač">⤓ Uložit'+(fieldDirty()?" •":"")+'</button><span class="stats ftc">'+(FT.path.length?'hotovo <b>'+hd+"/"+here.length+"</b>":"")+'</span>'+
+   '<details class="ddw fmore"><summary class="btn small" title="Zápisník, tisk, vymazání">📒 '+lgAll+' ⋯</summary><div class="ddpop"><button class="mi" type="button" data-fa="log">📒 Zápisník ('+lgAll+' záznamů)</button><button class="mi" type="button" data-fa="print"'+(lgAll?"":" disabled")+'>🖨 Tisk zápisníku</button><button class="mi" type="button" data-fa="clearlog"'+(lgAll?"":" disabled")+'>🗑 Vymazat zápisník</button></div></details></div>'+
    (fieldDirty()?'<div class="fwarn">⚠ Zápisník ještě není uložený v souboru – před odchodem dejte ⤓ Uložit.</div>':"")+
    '<div class="fid"><span class="seg" role="group" aria-label="Prefix ID">'+["S","N",""].map(p=>'<button type="button" class="btn'+(FT.prefix===p?" primary":"")+'" data-fpre="'+p+'">'+(p||"bez")+"</button>").join("")+'</span>'+
      '<input id="fId" class="inp" inputmode="numeric" autocomplete="off" placeholder="ID, např. 1234" aria-label="ID spotřebiče"><button class="btn primary" type="button" data-fa="find">Najít</button><button class="btn" type="button" data-fa="scan" title="Načíst QR nebo čárový kód kamerou" aria-label="Načíst kód kamerou">QR</button></div></div>'+
@@ -3348,8 +3492,9 @@ async function loadTerenZip(u,fname){const ent=await zipRead(u);const csv=ent.fi
   if(n)setTimeout(()=>toast("Z terénu načteno i "+n+(n===1?" foto":n<5?" fotky":" fotek")+" – uvidíte je v záložce Terén u spotřebiče."),1600);}
 
 /* ---------- verze programu ---------- */
-const APP_VERSION="1.44";
+const APP_VERSION="1.45";
 const CHANGELOG=[
+ ["1.45","2. 12. 2026",["Telefon: hlavička na jeden řádek, záložky Terén a Seznam ve spodní liště, ostatní (Přehled, Doplňování, Kontrola, Soubor, Upravit, Zobrazení, statistiky, zálohy) pod ⋯ Více","Telefon – Seznam: jen hledání a tlačítko Filtr (umístění, stav, datum se rozbalí; ● = filtr je zapnutý)","Terén: nahoře jen ⤓ Uložit a hledání ID, Zápisník/Tisk/Vymazat pod 📒 ⋯","PC: hlavička na jeden řádek, nápověda ke klávesám pod ⌨ Klávesy, Převzít ze vzoru / jen poslední–všechna / Limity pod Nástroje ▾","PC: v Doplňování a Kontrole měření je vpravo panel Terén (když je načtený zápisník) – klik na spotřebič najde řádek v tabulce, ✕ panel skryje, ◧ Terén ho vrátí"]],
  ["1.44","2. 12. 2026",["Nápověda: kapitola Postup krok za krokem je nově celá mapa procesu – 11 zastávek od exportu po import, kroky s tlačítky a výsledky, přehled souborů a výjimky"]],
  ["1.43","30. 11. 2026",["Oprava: soubor z terénu s fotkami se v telefonu ukládá jako .zip (dřív Android připsal .zip.csv); i takový starší soubor jde načíst"]],
  ["1.42","30. 11. 2026",["Oprava: úprava v kartě spotřebiče (např. název) se v Terénu propíše do řádku hned"]],
@@ -3545,7 +3690,7 @@ window.__illko={load,buildCSV,decodeBytes,encodeText,get S(){return S;},setF,set
 <script>
 (function(){if(!("serviceWorker" in navigator))return;
 navigator.serviceWorker.register("sw.js").catch(function(){});
-var CUR="1.44";
+var CUR="1.45";
 function banner(nv){if(document.getElementById("updBar"))return;var b=document.createElement("div");b.id="updBar";
  b.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#0b6b5c;color:#fff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px system-ui,sans-serif";
  b.innerHTML='<span>Je k dispozici nová verze <b>'+nv+'</b> (máte '+CUR+')</span><span style="display:flex;gap:6px"><button id="updLater" style="background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;padding:6px 10px">Později</button><button id="updGo" style="background:#fff;color:#0b6b5c;border:0;border-radius:6px;padding:6px 12px;font-weight:700">Aktualizovat</button></span>';
